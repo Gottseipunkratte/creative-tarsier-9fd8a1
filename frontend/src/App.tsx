@@ -3,17 +3,22 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { api } from './api/client'
 import { Layout } from './components/Layout'
 import { useWebSocket } from './hooks/useWebSocket'
+import { AutomationPage } from './pages/AutomationPage'
+import { BrainPage } from './pages/BrainPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { DepartmentsPage } from './pages/DepartmentsPage'
+import { EconomyPage } from './pages/EconomyPage'
 import { EmployeesPage } from './pages/EmployeesPage'
 import { LogsPage } from './pages/LogsPage'
 import { McpPage } from './pages/McpPage'
 import { MeetingsPage } from './pages/MeetingsPage'
 import { MessengerPage } from './pages/MessengerPage'
 import { OfficePage } from './pages/OfficePage'
+import { PresetsPage } from './pages/PresetsPage'
 import { ProvidersPage } from './pages/ProvidersPage'
 import { TasksPage } from './pages/TasksPage'
 import { ToolsPage } from './pages/ToolsPage'
+import { VoicePage } from './pages/VoicePage'
 
 export default function App() {
   const [refreshKey, setRefreshKey] = useState(0)
@@ -39,7 +44,10 @@ export default function App() {
       event.type === 'office.presence' ||
       event.type === 'office.layout' ||
       event.type === 'meeting.updated' ||
-      event.type === 'meeting.message'
+      event.type === 'meeting.message' ||
+      event.type === 'brain.updated' ||
+      event.type === 'automation.ran' ||
+      event.type === 'notification.created'
     ) {
       bump()
     }
@@ -80,6 +88,11 @@ export default function App() {
           <Route path="/messenger" element={<MessengerPage refreshKey={refreshKey} />} />
           <Route path="/meetings" element={<MeetingsPage refreshKey={refreshKey} />} />
           <Route path="/office" element={<OfficePage />} />
+          <Route path="/brain" element={<BrainPage refreshKey={refreshKey} />} />
+          <Route path="/automation" element={<AutomationPage refreshKey={refreshKey} />} />
+          <Route path="/economy" element={<EconomyPage refreshKey={refreshKey} />} />
+          <Route path="/voice" element={<VoicePage refreshKey={refreshKey} />} />
+          <Route path="/presets" element={<PresetsPage refreshKey={refreshKey} />} />
           <Route path="/mcp" element={<McpPage refreshKey={refreshKey} />} />
           <Route path="/providers" element={<ProvidersPage refreshKey={refreshKey} />} />
           <Route path="/logs" element={<LogsPage refreshKey={refreshKey} />} />

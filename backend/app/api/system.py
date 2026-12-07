@@ -80,3 +80,54 @@ def put_setting(key: str, body: dict, db: Session = Depends(get_db)) -> dict:
     db.commit()
     log_action(db, action="setting.updated", details={"key": key})
     return {"key": key, "value": value}
+
+
+@router.get("/auth")
+def auth_status(db: Session = Depends(get_db)) -> dict:
+    from app.security.auth import auth_enabled
+
+    return {
+        "enabled": auth_enabled(db),
+        "header": "Authorization: Bearer <token> oder X-Firma-Token",
+        "note": "Für Serverversion mit Browserzugriff; lokal standardmäßig aus",
+    }
+
+
+@router.post("/auth/enable")
+def enable_auth(body: dict, db: Session = Depends(get_db)) -> dict:
+    import hashlib
+    import secrets
+
+    enabled = bool(body.get("enabled", True))
+    row = db.get(SystemSetting, "server_auth_enabled")
+    if row is None:
+        db.add(SystemSetting(key="server_auth_enabled", value=enabled))
+    else:
+        row.value = enabled
+    plain = None
+    if enabled:
+        token = body.get("token") or secrets.token_urlsafe(24)
+        plain = token
+        token_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+        hash_row = db.get(SystemSetting, "server_auth_token_hash")
+        if hash_row is None:
+            db.add(SystemSetting(key="server_auth_token_hash", value=token_hash))
+        else:
+            hash_row.value = token_hash
+    db.commit()
+    log_action(db, action="auth.toggled", details={"enabled": enabled})
+    result = {"enabled": enabled}
+    if plain:
+        result["token"] = plain
+        result["warning"] = "Token nur einmalig angezeigt – sicher speichern"
+    return result
+
+
+@router.get("/version")
+def server_version() -> dict:
+    return {
+        "app": "Virtuelle KI-Firma",
+        "phase": 4,
+        "api": "1.4.0",
+        "mode": "server-capable",
+    }

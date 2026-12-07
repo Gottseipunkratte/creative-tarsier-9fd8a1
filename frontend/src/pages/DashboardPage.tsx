@@ -2,14 +2,25 @@ import { useEffect, useState } from 'react'
 import { api } from '../api/client'
 import type { Dashboard } from '../types'
 
+type Notification = {
+  id: number
+  level: string
+  title: string
+  body: string
+  is_read: boolean
+}
+
 export function DashboardPage({ refreshKey }: { refreshKey: number }) {
   const [data, setData] = useState<Dashboard | null>(null)
+  const [notifications, setNotifications] = useState<Notification[]>([])
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    api
-      .dashboard()
-      .then(setData)
+    Promise.all([api.dashboard(), api.notifications.list()])
+      .then(([dash, notes]) => {
+        setData(dash)
+        setNotifications(notes)
+      })
       .catch(() => setError('Dashboard konnte nicht geladen werden.'))
   }, [refreshKey])
 
@@ -17,13 +28,28 @@ export function DashboardPage({ refreshKey }: { refreshKey: number }) {
   if (!data) return <p className="muted">Lade Dashboard…</p>
 
   const noProvider = data.providers_enabled === 0
+  const gpu = (data.system_resources.gpu || {
+    available: false,
+    message: 'nicht verfügbar',
+    gpus: [],
+  }) as { available: boolean; message: string; gpus: { name: string; gpu_util_percent: number; vram_used_mb: number; vram_total_mb: number }[] }
+  const lastResults = (data.system_resources.last_results || []) as {
+    id: number
+    title: string
+    summary: string
+  }[]
+  const recentErrors = (data.system_resources.recent_errors || []) as {
+    id: number
+    error?: string | null
+    task_id?: number | null
+  }[]
 
   return (
     <div className="stack">
       <div className="topbar">
         <div>
           <h1>Dashboard</h1>
-          <p className="muted">Überblick über Firma, Queue und Kosten</p>
+          <p className="muted">Überblick über Firma, Queue, Ressourcen und Benachrichtigungen</p>
         </div>
       </div>
 
@@ -46,7 +72,9 @@ export function DashboardPage({ refreshKey }: { refreshKey: number }) {
         <div className="stat">
           <span className="muted">Aufgaben offen</span>
           <strong>{data.open_tasks}</strong>
-          <span className="muted">{data.completed_tasks} abgeschlossen</span>
+          <span className="muted">
+            {data.completed_tasks} abgeschlossen · {data.failed_tasks} fehlgeschlagen
+          </span>
         </div>
         <div className="stat">
           <span className="muted">Queue</span>
@@ -58,7 +86,7 @@ export function DashboardPage({ refreshKey }: { refreshKey: number }) {
         <div className="stat">
           <span className="muted">Echte KI-Kosten heute</span>
           <strong>${data.real_cost_usd_today.toFixed(4)}</strong>
-          <span className="muted">virtuell: {data.virtual_cost_today.toFixed(2)}</span>
+          <span className="muted">virtuell (API): {data.virtual_cost_today.toFixed(2)}</span>
         </div>
       </div>
 
@@ -74,7 +102,61 @@ export function DashboardPage({ refreshKey }: { refreshKey: number }) {
           <span className={`badge ${data.emergency_stop ? 'danger' : 'ok'}`}>
             {data.emergency_stop ? 'Not-Aus an' : 'Betrieb normal'}
           </span>
+          <span className="badge">
+            Ungelesen {Number(data.system_resources.unread_notifications || 0)}
+          </span>
         </div>
+        <div className="row">
+          {gpu.available && gpu.gpus.length > 0 ? (
+            gpu.gpus.map((g) => (
+              <span className="badge" key={g.name}>
+                GPU {g.name}: {g.gpu_util_percent}% · VRAM {g.vram_used_mb}/{g.vram_total_mb} MB
+              </span>
+            ))
+          ) : (
+            <span className="badge">GPU/VRAM: {gpu.message || 'nicht verfügbar'}</span>
+          )}
+        </div>
+      </div>
+
+      <div className="panel stack">
+        <h2 style={{ margin: 0 }}>Letzte Ergebnisse</h2>
+        {lastResults.map((r) => (
+          <div key={r.id}>
+            <strong>#{r.id} {r.title}</strong>
+            <div className="muted">{r.summary || '—'}</div>
+          </div>
+        ))}
+        {lastResults.length === 0 && <p className="muted">Noch keine abgeschlossenen Aufgaben.</p>}
+      </div>
+
+      <div className="panel stack">
+        <h2 style={{ margin: 0 }}>Fehler</h2>
+        {recentErrors.map((e) => (
+          <div key={e.id} className="muted">
+            Job #{e.id}
+            {e.task_id ? ` / Aufgabe #${e.task_id}` : ''}: {e.error || 'unbekannt'}
+          </div>
+        ))}
+        {recentErrors.length === 0 && <p className="muted">Keine aktuellen Fehler.</p>}
+      </div>
+
+      <div className="panel stack">
+        <h2 style={{ margin: 0 }}>Benachrichtigungen</h2>
+        {notifications.slice(0, 8).map((n) => (
+          <div key={n.id} className="row" style={{ justifyContent: 'space-between' }}>
+            <div>
+              <span className="badge">{n.level}</span> <strong>{n.title}</strong>
+              <div className="muted">{n.body}</div>
+            </div>
+            {!n.is_read && (
+              <button className="btn" type="button" onClick={() => api.notifications.markRead(n.id)}>
+                Gelesen
+              </button>
+            )}
+          </div>
+        ))}
+        {notifications.length === 0 && <p className="muted">Keine Benachrichtigungen.</p>}
       </div>
     </div>
   )

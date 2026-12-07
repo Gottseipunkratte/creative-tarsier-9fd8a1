@@ -243,6 +243,26 @@ class MeetingService:
             vote.is_open = False
         self.db.commit()
         self.db.refresh(meeting)
+        from app.brain.service import SecondBrainService
+
+        brain = SecondBrainService(self.db)
+        brain.capture(
+            title=f"Protokoll: {meeting.title}",
+            body=meeting.protocol or "",
+            category="protokoll",
+            source_type="protocol",
+            source_ref=f"meeting:{meeting.id}",
+            tags=["besprechung", "protokoll"],
+        )
+        for decision in decisions:
+            brain.capture(
+                title=f"Entscheidung: {decision[:120]}",
+                body=decision,
+                category="entscheidung",
+                source_type="decision",
+                source_ref=f"meeting:{meeting.id}",
+                tags=["entscheidung", "besprechung"],
+            )
         return meeting
 
     def finish(self, meeting_id: int, create_tasks: bool = True) -> dict[str, Any]:

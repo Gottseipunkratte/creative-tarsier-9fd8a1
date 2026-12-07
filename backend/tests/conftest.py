@@ -10,9 +10,9 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.db.session import Base, SessionLocal, get_db
+from app.db.session import Base, SessionLocal, configure_session_factory, get_db
 from app.main import create_app
-from app import models  # noqa: F401  — registriert Phase-1/2-Tabellen
+from app import models  # noqa: F401  — registriert Phase-1/2/3/4-Tabellen
 from app.seed import seed_defaults
 from tests.fixtures.mock_openai_server import MockOpenAIServer
 
@@ -45,6 +45,7 @@ def client(db_engine) -> Generator[TestClient, None, None]:
 
     TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=db_engine)
     runtime.configure(TestingSessionLocal)
+    configure_session_factory(TestingSessionLocal)
 
     def override_get_db():
         db = TestingSessionLocal()
@@ -63,6 +64,7 @@ def client(db_engine) -> Generator[TestClient, None, None]:
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+    configure_session_factory(None)
     runtime.configure(SessionLocal)
 
 

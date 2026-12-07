@@ -395,6 +395,25 @@ class AgentRuntime:
             actor_id="runtime",
             details={"job_id": job.id, "task_id": task.id, "error": error},
         )
+        try:
+            from app.brain.service import SecondBrainService
+
+            SecondBrainService(db).capture(
+                title=f"Fehler+Lösung: Aufgabe #{task.id}",
+                body=(
+                    f"Fehler: {error}\n"
+                    f"Aufgabe: {task.title}\n"
+                    f"Zusammenfassung: {task.result_summary or '—'}\n"
+                    "Hinweis: Provider/Logs prüfen, Limits und Tools kontrollieren."
+                ),
+                category="fehler",
+                source_type="error_solution",
+                source_ref=f"task:{task.id}",
+                tags=["fehler", "lösung"],
+                employee_id=employee.id,
+            )
+        except Exception:
+            pass
         hub.broadcast_sync(
             {
                 "type": "job.failed",

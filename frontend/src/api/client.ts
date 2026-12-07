@@ -247,6 +247,117 @@ export const api = {
         { method: 'POST' },
       ),
   },
+  brain: {
+    list: () => request<Record<string, unknown>[]>('/brain'),
+    create: (body: Record<string, unknown>) =>
+      request<Record<string, unknown>>('/brain', { method: 'POST', body: JSON.stringify(body) }),
+    search: (q: string) =>
+      request<Record<string, unknown>[]>(`/brain/search?q=${encodeURIComponent(q)}`),
+    personal: (employeeId: number) =>
+      request<Record<string, unknown>[]>(`/brain/personal/${employeeId}`),
+  },
+  automation: {
+    enabled: () => request<{ enabled: boolean }>('/automation/enabled'),
+    setEnabled: (enabled: boolean) =>
+      request<{ enabled: boolean }>('/automation/enabled', {
+        method: 'POST',
+        body: JSON.stringify({ enabled }),
+      }),
+    jobs: () => request<Record<string, unknown>[]>('/automation/jobs') as Promise<
+      {
+        id: number
+        name: string
+        job_type: string
+        cron_expr: string
+        is_enabled: boolean
+        is_paused: boolean
+        run_count: number
+        last_error?: string | null
+        next_run_at?: string | null
+      }[]
+    >,
+    createJob: (body: Record<string, unknown>) =>
+      request<Record<string, unknown>>('/automation/jobs', {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
+    pause: (id: number) =>
+      request<Record<string, unknown>>(`/automation/jobs/${id}/pause`, { method: 'POST' }),
+    resume: (id: number) =>
+      request<Record<string, unknown>>(`/automation/jobs/${id}/resume`, { method: 'POST' }),
+    disable: (id: number) =>
+      request<{ status: string }>(`/automation/jobs/${id}`, { method: 'DELETE' }),
+    reports: () =>
+      request<{ id: number; report_date: string; summary: string }[]>('/automation/reports/daily'),
+    runDaily: () =>
+      request<Record<string, unknown>>('/automation/reports/daily/run', { method: 'POST' }),
+  },
+  economy: {
+    summary: () =>
+      request<{
+        enabled: boolean
+        balance: number
+        company_level: number
+        satisfaction: number
+        by_type: Record<string, number>
+        note: string
+      }>('/economy/summary'),
+    setEnabled: (enabled: boolean) =>
+      request<Record<string, unknown>>('/economy/enabled', {
+        method: 'POST',
+        body: JSON.stringify({ enabled }),
+      }),
+    ledger: () =>
+      request<{ id: number; entry_type: string; amount: number; description: string }[]>(
+        '/economy/ledger',
+      ),
+    addLedger: (body: Record<string, unknown>) =>
+      request<Record<string, unknown>>('/economy/ledger', {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
+    paySalaries: () =>
+      request<{ paid_entries: number[]; count: number }>('/economy/salaries', { method: 'POST' }),
+  },
+  notifications: {
+    list: (unreadOnly = false) =>
+      request<
+        { id: number; level: string; title: string; body: string; is_read: boolean }[]
+      >(`/notifications${unreadOnly ? '?unread_only=true' : ''}`),
+    markRead: (id: number) =>
+      request<Record<string, unknown>>(`/notifications/${id}/read`, { method: 'POST' }),
+  },
+  voice: {
+    status: () =>
+      request<{
+        recording_supported: boolean
+        transcription: { available: boolean; engine?: string | null; message?: string }
+      }>('/voice/status'),
+    list: () =>
+      request<
+        {
+          id: number
+          sender_key: string
+          duration_ms: number
+          transcript?: string | null
+          transcription_status: string
+        }[]
+      >('/voice'),
+    upload: async (blob: Blob, sender_key = 'ceo') => {
+      const form = new FormData()
+      form.append('file', blob, 'recording.webm')
+      form.append('sender_key', sender_key)
+      form.append('duration_ms', '0')
+      const response = await fetch(`${API}/voice`, { method: 'POST', body: form })
+      if (!response.ok) {
+        throw Object.assign(new Error('API-Fehler'), { status: response.status })
+      }
+      return response.json()
+    },
+  },
+  presets: {
+    rtx2080ti: () => request<Record<string, unknown>>('/presets/rtx-2080-ti'),
+  },
 }
 
 export function formatApiError(error: unknown): string {
