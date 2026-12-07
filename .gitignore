@@ -10,3 +10,10 @@ frontend/dist/
 .env
 .DS_Store
 desktop/target/
+
+# Tauri / Sidecar
+desktop/src-tauri/target/
+desktop/src-tauri/binaries/firma-backend*
+backend/dist/
+backend/build/
+*.spec

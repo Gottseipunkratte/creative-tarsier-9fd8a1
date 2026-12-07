@@ -10,6 +10,7 @@ from app.models.entities import Employee, Task
 from app.models.phase2 import ApprovalRequest, ToolInvocation
 from app.security.permissions import has_permission
 from app.services.logging import log_action
+from app.sandbox.executor import is_outside_employee_workspace
 from app.tools import collab_tools, docs_tools, files_tools, git_tools, mcp_tools, web_tools
 from app.tools.base import DANGEROUS_TOOLS, ToolContext, ToolResult, ToolSpec
 from app.websocket.hub import hub
@@ -53,6 +54,27 @@ def _specs() -> list[ToolSpec]:
         ),
         ToolSpec("web.fetch", "HTTP-GET auf URL", "web.search", handler=web_tools.web_fetch),
         ToolSpec("web.search", "Websuche", "web.search", handler=web_tools.web_search),
+        ToolSpec(
+            "web.publish",
+            "Externe Veröffentlichung (Freigabe nötig)",
+            "web.search",
+            dangerous=True,
+            handler=web_tools.web_publish,
+        ),
+        ToolSpec(
+            "messenger.external",
+            "Echte externe Nachricht (Freigabe nötig)",
+            "messenger",
+            dangerous=True,
+            handler=web_tools.messenger_external,
+        ),
+        ToolSpec(
+            "billing.spend",
+            "Kostenpflichtige Aktion (Freigabe nötig)",
+            "files.write",
+            dangerous=True,
+            handler=web_tools.billing_spend,
+        ),
         ToolSpec("mcp.list", "Listet MCP-Server", "web.search", handler=mcp_tools.mcp_list_servers),
         ToolSpec("mcp.call", "Ruft MCP-Tool auf", "web.search", handler=mcp_tools.mcp_call),
         ToolSpec("task.handoff", "Aufgabe an anderen Mitarbeiter weitergeben", "messenger", handler=collab_tools.task_handoff),
@@ -124,6 +146,25 @@ class ToolRegistry:
             return ToolResult(ok=False, error=f"Keine Berechtigung für {canonical} ({spec.permission})")
 
         dangerous = spec.dangerous or canonical in DANGEROUS_TOOLS
+        # Änderungen außerhalb des persönlichen Arbeitsbereichs (projects/...) brauchen Freigabe
+        path_arg = str((arguments or {}).get("path") or "")
+        outside = bool(
+            path_arg
+            and is_outside_employee_workspace(employee.id, path_arg)
+            and canonical
+            in {
+                "files.write",
+                "files.mkdir",
+                "files.delete",
+                "docs.pdf",
+                "docs.docx",
+                "docs.xlsx",
+                "docs.pptx",
+            }
+        )
+        if outside:
+            dangerous = True
+
         if dangerous and not auto_approve:
             if approval_id is not None:
                 approval = db.get(ApprovalRequest, approval_id)
@@ -143,6 +184,11 @@ class ToolRegistry:
                 if task is not None:
                     stmt = stmt.where(ApprovalRequest.task_id == task.id)
                 pending = db.scalars(stmt).first()
+                reason = (
+                    f"Änderung außerhalb Arbeitsbereich: {canonical}"
+                    if outside
+                    else f"Gefährliche Aktion: {canonical}"
+                )
                 if pending is None:
                     pending = ApprovalRequest(
                         employee_id=employee.id,
@@ -150,7 +196,7 @@ class ToolRegistry:
                         job_id=job_id,
                         tool_name=canonical,
                         arguments=arguments,
-                        reason=f"Gefährliche Aktion: {canonical}",
+                        reason=reason,
                         status="pending",
                     )
                     db.add(pending)
@@ -161,12 +207,20 @@ class ToolRegistry:
                         action="approval.requested",
                         actor_type="employee",
                         actor_id=str(employee.id),
-                        details={"approval_id": pending.id, "tool": canonical},
+                        details={
+                            "approval_id": pending.id,
+                            "tool": canonical,
+                            "outside_workspace": outside,
+                        },
                     )
                     hub.broadcast_sync(
                         {
                             "type": "approval.requested",
-                            "payload": {"approval_id": pending.id, "tool": canonical},
+                            "payload": {
+                                "approval_id": pending.id,
+                                "tool": canonical,
+                                "outside_workspace": outside,
+                            },
                         }
                     )
                 return ToolResult(
@@ -174,7 +228,11 @@ class ToolRegistry:
                     requires_approval=True,
                     approval_id=pending.id,
                     error="Freigabe erforderlich",
-                    data={"approval_id": pending.id, "tool": canonical},
+                    data={
+                        "approval_id": pending.id,
+                        "tool": canonical,
+                        "outside_workspace": outside,
+                    },
                 )
 
         ctx = ToolContext(db=db, employee=employee, task=task, job_id=job_id, auto_approve=auto_approve)

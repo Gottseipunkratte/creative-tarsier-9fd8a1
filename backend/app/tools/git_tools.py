@@ -109,13 +109,16 @@ def terminal_run(ctx: ToolContext, args: dict[str, Any]) -> ToolResult:
     except SandboxError as exc:
         return ToolResult(ok=False, error=f"{exc.code}: {exc.message}")
     timeout = float(args.get("timeout_sec") or 30)
-    result = run_in_sandbox(
-        ctx.employee.id,
-        cmd,
-        cwd_relative=cwd,
-        timeout_sec=timeout,
-        network=bool(args.get("network") or False),
-    )
+    try:
+        result = run_in_sandbox(
+            ctx.employee.id,
+            cmd,
+            cwd_relative=cwd,
+            timeout_sec=timeout,
+            network=bool(args.get("network") or False),
+        )
+    except SandboxError as exc:
+        return ToolResult(ok=False, error=f"{exc.code}: {exc.message}")
     return ToolResult(
         ok=result.exit_code == 0 and not result.timed_out,
         data={

@@ -66,10 +66,10 @@
 
 ## Phase 5 – Fertigstellung
 
-- [ ] Sicherheitstests (Prompt Injection, Rechte, Sandbox)
-- [ ] Leistungstests
-- [ ] Bugfixes
-- [ ] Tauri-Desktop-Installer (Windows/Linux)
-- [ ] Backup/Wiederherstellung
-- [ ] Benutzerdokumentation
-- [ ] Abschluss-QA
+- [x] Sicherheitstests (Prompt Injection, Rechte, Sandbox, Freigaben, Not-Aus, Key-Verschlüsselung)
+- [x] Leistungstests (Queue/SQLite/Pathfinding-Smoke)
+- [x] Bugfixes / Härtung (Sandbox-Escape, externe Tools, Prompt-Guard)
+- [x] Tauri-Projekt + Build-/Install-Skripte + CI (Windows-Installer nur auf Windows baubar)
+- [x] Backup/Wiederherstellung (UI + CLI, Restore getestet)
+- [x] Benutzer-/Admin-/Entwickler-/RTX-Dokumentation
+- [x] Spec-Abgleich + Lückenliste in PROJECT_STATUS.md

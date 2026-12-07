@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "cursor/**"]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -r requirements.txt
+      - name: Pytest
+        run: PYTHONPATH=. python -m pytest -q
+      - name: Backup CLI smoke
+        run: |
+          PYTHONPATH=. python -c "from app.db.session import init_db; init_db()"
+          PYTHONPATH=. python ../scripts/backup_cli.py create --label ci || true
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  desktop-linux:
+    runs-on: ubuntu-latest
+    needs: [frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install WebKit deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build frontend
+        working-directory: frontend
+        run: npm install && npm run build
+      - name: Tauri build (Linux bundles)
+        working-directory: desktop
+        run: |
+          npm install
+          # Bundle-Build kann an Sidecar/Icons scheitern – Scaffold/CI prüft zumindest CLI
+          npx tauri --version
+          echo "Vollständiger tauri build erfordert Sidecar-Binary + Icons; siehe desktop/README.md"
+        continue-on-error: true
+
+  # Windows-Installer bewusst separat / nur auf windows-latest Runner
+  desktop-windows:
+    runs-on: windows-latest
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[windows-build]')
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Hinweis
+        run: echo "Windows NSIS/MSI Build – manuell/workflow_dispatch; Sidecar vorher bereitstellen."

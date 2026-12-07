@@ -55,6 +55,22 @@ docker compose up --build
 Optional Auth: `FIRMA_AUTH_TOKEN=...` oder `POST /api/system/auth/enable`.  
 RTX-2080-Ti-Presets: `GET /api/presets/rtx-2080-ti` bzw. `docs/rtx-2080-ti-presets.md`.
 
+## Dokumentation
+
+- `docs/BENUTZERHANDBUCH.md`
+- `docs/ADMIN-SERVER.md`
+- `docs/ENTWICKLER.md`
+- `docs/LOKALE-KI-RTX-2080-TI.md`
+- Desktop/Tauri: `desktop/README.md` (Windows-Installer nur unter Windows baubar)
+
+## Backup
+
+```bash
+PYTHONPATH=backend python3 scripts/backup_cli.py create --label manuell
+PYTHONPATH=backend python3 scripts/backup_cli.py list
+PYTHONPATH=backend python3 scripts/backup_cli.py restore backup_....zip
+```
+
 ## Phase 1 Funktionen
 
 - Mitarbeiter- und Abteilungsverwaltung

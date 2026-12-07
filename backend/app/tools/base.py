@@ -42,4 +42,6 @@ DANGEROUS_TOOLS = {
     "git.push",
     "web.publish",
     "messenger.external",
+    "billing.spend",
+    "files.write_outside",
 }

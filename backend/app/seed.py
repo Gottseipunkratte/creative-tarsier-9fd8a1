@@ -32,6 +32,7 @@ def seed_defaults(db: Session) -> None:
         "economy_start_capital": 100_000.0,
         "economy_company_level": 1,
         "economy_satisfaction": 0.75,
+        "auto_backup_enabled": True,
     }
     for key, value in defaults.items():
         if db.get(SystemSetting, key) is None:

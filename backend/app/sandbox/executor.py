@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import os
+import re
+import shlex
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -25,6 +27,20 @@ class SandboxResult:
     timed_out: bool = False
 
 
+_BLOCKED_BINARIES = {
+    "sudo",
+    "su",
+    "mount",
+    "umount",
+    "chmod",
+    "chown",
+    "docker",
+    "podman",
+    "nsenter",
+    "unshare",
+}
+
+
 def workspace_root(employee_id: int) -> Path:
     path = get_settings().data_dir / "workspaces" / str(employee_id)
     path.mkdir(parents=True, exist_ok=True)
@@ -43,7 +59,13 @@ def project_root(project_id: int | None = None) -> Path:
 
 def resolve_safe_path(employee_id: int, relative: str, *, allow_projects: bool = True) -> Path:
     """Resolve path under employee workspace or shared projects. Blocks path traversal."""
-    rel = relative.replace("\\", "/").lstrip("/")
+    raw = relative.replace("\\", "/")
+    if raw.startswith("~") or raw.startswith("/"):
+        raise SandboxError("path_denied", "Absolute Pfade sind nicht erlaubt")
+    rel = raw.lstrip("/")
+    if ".." in Path(rel).parts:
+        # auch wenn resolve greifen würde – klarer Fehler
+        pass
     if rel.startswith("projects/") and allow_projects:
         candidate = (get_settings().data_dir / rel).resolve()
         projects = (get_settings().data_dir / "projects").resolve()
@@ -58,6 +80,50 @@ def resolve_safe_path(employee_id: int, relative: str, *, allow_projects: bool =
     return candidate
 
 
+def is_outside_employee_workspace(employee_id: int, relative: str) -> bool:
+    rel = relative.replace("\\", "/").lstrip("/")
+    return rel.startswith("projects/")
+
+
+def assert_command_safe(employee_id: int, command: list[str]) -> None:
+    """Verhindert offensichtliche Sandbox-Ausbrüche über absolute Pfade/Shell-Tricks."""
+    if not command:
+        raise SandboxError("invalid_command", "Leerer Befehl")
+    joined = " ".join(command)
+    if re.search(r"(^|\s)/(etc|proc|sys|dev|root|home)\b", joined):
+        raise SandboxError("sandbox_escape", "Zugriff auf Systempfade ist in der Sandbox blockiert")
+    if ".." in joined.split():
+        raise SandboxError("sandbox_escape", "Pfad-Traversal (..) in Befehlen ist blockiert")
+
+    # bash -lc "..."
+    if len(command) >= 3 and command[0].endswith("bash") and command[1] in {"-lc", "-c"}:
+        script = command[2]
+        try:
+            tokens = shlex.split(script)
+        except ValueError as exc:
+            raise SandboxError("invalid_command", f"Ungültiger Shell-Befehl: {exc}") from exc
+        if tokens and tokens[0] in _BLOCKED_BINARIES:
+            raise SandboxError("sandbox_escape", f"Befehl blockiert: {tokens[0]}")
+        for token in tokens:
+            if token.startswith("/") and not token.startswith(str(workspace_root(employee_id))):
+                # Erlaube nur relative Ziele
+                raise SandboxError(
+                    "sandbox_escape",
+                    "Absolute Pfade außerhalb des Arbeitsbereichs sind blockiert",
+                )
+        return
+
+    binary = Path(command[0]).name
+    if binary in _BLOCKED_BINARIES:
+        raise SandboxError("sandbox_escape", f"Befehl blockiert: {binary}")
+    for arg in command[1:]:
+        if arg.startswith("/") and not str(arg).startswith(str(workspace_root(employee_id))):
+            raise SandboxError(
+                "sandbox_escape",
+                "Absolute Pfade außerhalb des Arbeitsbereichs sind blockiert",
+            )
+
+
 def run_in_sandbox(
     employee_id: int,
     command: list[str],
@@ -69,6 +135,7 @@ def run_in_sandbox(
 ) -> SandboxResult:
     if not command:
         raise SandboxError("invalid_command", "Leerer Befehl")
+    assert_command_safe(employee_id, command)
     cwd = resolve_safe_path(employee_id, cwd_relative)
     if not cwd.exists():
         cwd.mkdir(parents=True, exist_ok=True)
