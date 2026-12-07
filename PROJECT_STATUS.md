@@ -16,7 +16,7 @@
 | Profil-Klick / Kontextmenü / Räume | erledigt |
 | Besprechungssystem | erledigt |
 | Tests + Preview-Screenshot | erledigt |
-| Phase-3-PR | in Arbeit |
+| Phase-3-PR | eröffnet (#4) |
 
 ## Testergebnisse
 
