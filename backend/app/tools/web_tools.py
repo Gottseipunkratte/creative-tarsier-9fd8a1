@@ -76,47 +76,45 @@ async def web_search(ctx: ToolContext, args: dict[str, Any]) -> ToolResult:
 
 
 def web_publish(ctx: ToolContext, args: dict[str, Any]) -> ToolResult:
-    """Externe Veröffentlichung – nur nach Freigabe (Registry markiert dangerous)."""
+    """Externe Veröffentlichung – nur nach Freigabe; danach Webhook wenn konfiguriert."""
+    from app.integrations.outbound import publish_webhook
+
     target = args.get("url") or args.get("target")
     content = args.get("content") or args.get("body") or ""
     if not target:
         return ToolResult(ok=False, error="url/target erforderlich")
-    # Keine stillen Netz-Posts ohne Freigabe-Pfad; nach Freigabe nur dokumentierter Versuch
-    return ToolResult(
-        ok=True,
-        data={
-            "published": False,
-            "queued_target": target,
-            "bytes": len(str(content)),
-            "note": "Veröffentlichung freigegeben – Ausführung muss explizit konfiguriert werden",
-        },
-    )
+    result = publish_webhook(ctx.db, url=str(target), content=str(content))
+    return ToolResult(ok=bool(result.get("published")), data=result, error=result.get("error") or result.get("note") if not result.get("published") else None)
 
 
 def messenger_external(ctx: ToolContext, args: dict[str, Any]) -> ToolResult:
-    """Echte externe Nachrichten (E-Mail/Webhook) – nur nach Freigabe."""
+    """Echte externe Nachrichten – SMTP/Webhook nach Freigabe, sonst ehrlich 'not_configured'."""
+    from app.integrations.outbound import send_external_message
+
     to = args.get("to") or args.get("recipient")
     body = args.get("body") or args.get("message") or ""
     if not to:
         return ToolResult(ok=False, error="Empfänger (to) erforderlich")
+    result = send_external_message(
+        ctx.db,
+        to=str(to),
+        body=str(body),
+        subject=str(args.get("subject") or "Nachricht aus Virtueller KI-Firma"),
+    )
     return ToolResult(
-        ok=True,
-        data={
-            "sent": False,
-            "to": to,
-            "preview": str(body)[:200],
-            "note": "Externe Nachricht freigegeben – Versandkanal muss konfiguriert werden",
-        },
+        ok=bool(result.get("sent")),
+        data=result,
+        error=None if result.get("sent") else (result.get("error") or result.get("note")),
     )
 
 
 def billing_spend(ctx: ToolContext, args: dict[str, Any]) -> ToolResult:
-    """Kostenpflichtige Aktion – nur nach Freigabe."""
+    """Kostenpflichtige Aktion – nach Freigabe im lokalen Kosten-Ledger verbuchen (kein Payment-Provider)."""
+    from app.integrations.outbound import record_billing_spend
+
     amount = float(args.get("amount_usd") or 0)
     reason = str(args.get("reason") or "kostenpflichtige Aktion")
     if amount <= 0:
         return ToolResult(ok=False, error="amount_usd > 0 erforderlich")
-    return ToolResult(
-        ok=True,
-        data={"authorized_amount_usd": amount, "reason": reason, "charged": False},
-    )
+    result = record_billing_spend(ctx.db, amount_usd=amount, reason=reason)
+    return ToolResult(ok=True, data=result)

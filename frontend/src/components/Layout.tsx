@@ -6,6 +6,7 @@ const links = [
   { to: '/employees', label: 'Mitarbeiter' },
   { to: '/departments', label: 'Abteilungen' },
   { to: '/tasks', label: 'Aufgaben' },
+  { to: '/projects', label: 'Projekte' },
   { to: '/tools', label: 'Werkzeuge' },
   { to: '/messenger', label: 'Messenger' },
   { to: '/meetings', label: 'Besprechungen' },

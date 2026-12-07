@@ -121,6 +121,19 @@ def start_task(task_id: int, db: Session = Depends(get_db)) -> Task:
         raise HTTPException(status_code=404, detail="Aufgabe nicht gefunden")
     if not task.assignee_id:
         raise HTTPException(status_code=400, detail="Kein Mitarbeiter zugewiesen")
+    from app.projects.service import ProjectService
+
+    blockers = ProjectService(db).blocking_dependencies(task_id)
+    if blockers:
+        titles = ", ".join(f"#{b.id} {b.title}" for b in blockers)
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "code": "blocked_by_dependency",
+                "message": f"Aufgabe blockiert durch: {titles}",
+                "blockers": [{"id": b.id, "title": b.title} for b in blockers],
+            },
+        )
     try:
         runtime.enqueue_task(db, task_id=task.id, employee_id=task.assignee_id)
     except ProviderError as exc:

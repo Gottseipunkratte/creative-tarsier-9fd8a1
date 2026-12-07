@@ -69,6 +69,8 @@ class Employee(Base):
     gender: Mapped[str] = mapped_column(String(40), default="divers")
     appearance: Mapped[str] = mapped_column(Text, default="")
     avatar_url: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
+    sprite_config: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    # Farbe, Frisur, Outfit, Körper – für Custom-Sprites im Büro
     personality: Mapped[str] = mapped_column(Text, default="")
     position: Mapped[str] = mapped_column(String(120), default="")
     department_id: Mapped[Optional[int]] = mapped_column(ForeignKey("departments.id"), nullable=True)
@@ -104,10 +106,13 @@ class Task(Base):
     priority: Mapped[str] = mapped_column(String(40), default=TaskPriority.MEDIUM)
     department_id: Mapped[Optional[int]] = mapped_column(ForeignKey("departments.id"), nullable=True)
     assignee_id: Mapped[Optional[int]] = mapped_column(ForeignKey("employees.id"), nullable=True)
-    project_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    project_id: Mapped[Optional[int]] = mapped_column(ForeignKey("projects.id"), nullable=True)
     parent_task_id: Mapped[Optional[int]] = mapped_column(ForeignKey("tasks.id"), nullable=True)
+    milestone_id: Mapped[Optional[int]] = mapped_column(ForeignKey("milestones.id"), nullable=True)
     tags: Mapped[list[Any]] = mapped_column(JSON, default=list)
     result_summary: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    deadline: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    progress_percent: Mapped[float] = mapped_column(Float, default=0.0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()

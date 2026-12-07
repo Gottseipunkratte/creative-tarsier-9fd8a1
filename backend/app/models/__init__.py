@@ -36,6 +36,7 @@ from app.models.phase4 import (
     ScheduledJob,
     VoiceMessage,
 )
+from app.models.projects import Milestone, Project, ProjectChange, ProjectIssue, TaskDependency
 
 __all__ = [
     "ActionLog",
@@ -60,12 +61,17 @@ __all__ = [
     "MeetingParticipant",
     "MeetingVote",
     "McpServer",
+    "Milestone",
     "Notification",
     "OfficeFurniture",
     "OfficeRoom",
+    "Project",
+    "ProjectChange",
+    "ProjectIssue",
     "ScheduledJob",
     "SystemSetting",
     "Task",
+    "TaskDependency",
     "ToolInvocation",
     "VoiceMessage",
 ]

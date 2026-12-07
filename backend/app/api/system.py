@@ -125,9 +125,21 @@ def enable_auth(body: dict, db: Session = Depends(get_db)) -> dict:
 
 @router.get("/version")
 def server_version() -> dict:
+    from app.db.session import database_backend
+
     return {
         "app": "Virtuelle KI-Firma",
-        "phase": 4,
-        "api": "1.4.0",
+        "phase": 5,
+        "api": "1.5.0",
         "mode": "server-capable",
+        "database": database_backend(),
+        "multi_user": False,
+        "multi_user_note": "Mehrbenutzer-RBAC entfällt bewusst; ein Geschäftsführer, optional Server-Auth-Token.",
     }
+
+
+@router.get("/outbound")
+def outbound_status(db: Session = Depends(get_db)) -> dict:
+    from app.integrations.outbound import outbound_status as status
+
+    return status(db)

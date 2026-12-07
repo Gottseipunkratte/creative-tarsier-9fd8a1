@@ -155,7 +155,7 @@ def test_presets_rtx_2080_ti(client):
 def test_server_version_and_auth_toggle(client):
     version = client.get("/api/system/version")
     assert version.status_code == 200
-    assert version.json()["phase"] == 4
+    assert version.json()["phase"] >= 4
 
     auth = client.get("/api/system/auth")
     assert auth.status_code == 200

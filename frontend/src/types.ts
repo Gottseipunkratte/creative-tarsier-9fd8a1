@@ -25,6 +25,7 @@ export interface Employee {
   gender: string
   appearance: string
   avatar_url?: string | null
+  sprite_config?: Record<string, string>
   personality: string
   position: string
   department_id?: number | null

@@ -73,3 +73,4 @@
 - [x] Backup/Wiederherstellung (UI + CLI, Restore getestet)
 - [x] Benutzer-/Admin-/Entwickler-/RTX-Dokumentation
 - [x] Spec-Abgleich + Lückenliste in PROJECT_STATUS.md
+- [x] Restlücken: Projekte vertieft, Avatare/Sprites, Design/Discord-Tools, PostgreSQL optional, Backup-Retention, Desktop-Notifications, Outbound nach Freigabe

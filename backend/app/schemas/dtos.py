@@ -76,6 +76,7 @@ class EmployeeCreate(BaseModel):
     gender: str = "divers"
     appearance: str = ""
     avatar_url: Optional[str] = None
+    sprite_config: dict[str, Any] = Field(default_factory=dict)
     personality: str = ""
     position: str = ""
     department_id: Optional[int] = None
@@ -98,6 +99,7 @@ class EmployeeUpdate(BaseModel):
     gender: Optional[str] = None
     appearance: Optional[str] = None
     avatar_url: Optional[str] = None
+    sprite_config: Optional[dict[str, Any]] = None
     personality: Optional[str] = None
     position: Optional[str] = None
     department_id: Optional[int] = None
@@ -122,6 +124,7 @@ class EmployeeOut(ORMModel):
     gender: str
     appearance: str
     avatar_url: Optional[str]
+    sprite_config: dict[str, Any] = Field(default_factory=dict)
     personality: str
     position: str
     department_id: Optional[int]
@@ -153,6 +156,9 @@ class TaskCreate(BaseModel):
     assignee_id: Optional[int] = None
     project_id: Optional[int] = None
     parent_task_id: Optional[int] = None
+    milestone_id: Optional[int] = None
+    deadline: Optional[datetime] = None
+    progress_percent: float = 0.0
     tags: list[Any] = Field(default_factory=list)
     start_work: bool = False
 
@@ -166,6 +172,9 @@ class TaskUpdate(BaseModel):
     assignee_id: Optional[int] = None
     project_id: Optional[int] = None
     parent_task_id: Optional[int] = None
+    milestone_id: Optional[int] = None
+    deadline: Optional[datetime] = None
+    progress_percent: Optional[float] = None
     tags: Optional[list[Any]] = None
     result_summary: Optional[str] = None
     start_work: bool = False
@@ -181,6 +190,9 @@ class TaskOut(ORMModel):
     assignee_id: Optional[int]
     project_id: Optional[int]
     parent_task_id: Optional[int]
+    milestone_id: Optional[int] = None
+    deadline: Optional[datetime] = None
+    progress_percent: float = 0.0
     tags: list[Any]
     result_summary: Optional[str]
     created_at: datetime
