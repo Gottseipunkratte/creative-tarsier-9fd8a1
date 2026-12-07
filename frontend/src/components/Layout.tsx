@@ -8,10 +8,11 @@ const links = [
   { to: '/tasks', label: 'Aufgaben' },
   { to: '/tools', label: 'Werkzeuge' },
   { to: '/messenger', label: 'Messenger' },
+  { to: '/meetings', label: 'Besprechungen' },
+  { to: '/office', label: 'Büro' },
   { to: '/mcp', label: 'MCP' },
   { to: '/providers', label: 'KI-Provider' },
   { to: '/logs', label: 'Aktionsprotokoll' },
-  { to: '/office', label: 'Büro (Phase 3)' },
 ]
 
 export function Layout({

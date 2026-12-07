@@ -1,42 +1,34 @@
 # Projektstatus – Virtuelle KI-Firma
 
-**Aktuelle Phase:** 2 – Produktive Mitarbeiter (umgesetzt)  
-**Branch:** `cursor/phase2-produktive-mitarbeiter-cdcc` (basiert auf Phase 1)  
-**Phase-1-PR:** https://github.com/Gottseipunkratte/creative-tarsier-9fd8a1/pull/1 (unverändert; kein CI-Workflow im Repo)
+**Aktuelle Phase:** 3 – Virtuelles Büro (umgesetzt)  
+**Branch:** `cursor/phase3-virtuelles-buero-cdcc` (basiert auf Phase 2)  
+**PRs:** #1 Phase 1 · #2 Phase 2 · Phase 3 gestapelt auf #2
 
 ## Fortschritt
 
 | Bereich | Status |
 |---------|--------|
 | Phase 1 Grundsystem | erledigt (PR #1) |
-| Tool-Registry + Rechte + Arbeitsbereiche | erledigt |
-| Sandbox (Terminal/Code) | erledigt |
-| Freigaben für gefährliche Aktionen | erledigt |
-| Dateien/Git/Docs/Web/MCP | erledigt |
-| Agenten-Schleife mit Tools | erledigt |
-| Handoff / Rückfragen / QM + Loop-Schutz | erledigt |
-| Messenger-Grundgerüst | erledigt |
-| Tests | erledigt |
-| Phase-2-PR (gestapelt auf PR 1) | eröffnet (#2) |
+| Phase 2 Tools/Messenger | erledigt (PR #2) |
+| Phaser-3-Pixel-Büro + Tilemap | erledigt |
+| A*-Wegfindung | erledigt |
+| Status-/Tool-Animationen via WebSocket | erledigt |
+| Profil-Klick / Kontextmenü / Räume | erledigt |
+| Besprechungssystem | erledigt |
+| Tests + Preview-Screenshot | erledigt |
+| Phase-3-PR | in Arbeit |
 
 ## Testergebnisse
 
-- Backend: **21 passed** (pytest), inkl. Tool-Loop gegen lokalen OpenAI-kompatiblen Mock (`backend/tests/fixtures/`)
-- Frontend: Vitest, Typecheck, Production-Build
+- Backend: **26 passed** (pytest), inkl. Wegfindung, Status-Mapping, Meetings
+- Frontend: Vitest (Pfad + Status), Typecheck, Build ok
+- Preview: `docs/office-preview.png`, Live-Render: `docs/office-render.png`
 
 ## Changelog
 
 ### 2026-03-07 (Europe/Berlin)
-- Phase 2: Tools, Sandbox, Freigaben, Dokumente, Git, Web/MCP, Agent-Tool-Loop, Kollaboration, Messenger
-- Frontend: Werkzeuge, Messenger, MCP
-- Migration `002_phase2`
+- Phase 3: Phaser-Büro, prozedurale Pixel-Assets, A*, Presence, Besprechungen
+- Migration `003_phase3`
 
-### Früher
-- Phase 1 Monorepo, Provider, Queue, Dashboard, WebSockets
-
-## Nächste Phase (3)
-Phaser-3-Büro mit Statusanimationen und Wegfindung.
-
-## Hinweise
-- Keine echten Provider-Keys in dieser Umgebung; Tests nutzen nur den Test-Mock.
-- Phase-1-PR bleibt unangetastet (kein konfiguriertes GitHub Actions CI).
+## Nächste Phase (4)
+Second Brain, Automatisierung, Wirtschaft, Serverversion, erweiterte Statistiken.

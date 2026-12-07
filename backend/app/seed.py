@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.models.entities import Department, SystemSetting
+from app.office.seed import seed_office
 
 
 DEFAULT_DEPARTMENTS = [
@@ -36,3 +37,4 @@ def seed_defaults(db: Session) -> None:
         if exists is None:
             db.add(Department(name=name, description=description))
     db.commit()
+    seed_office(db)

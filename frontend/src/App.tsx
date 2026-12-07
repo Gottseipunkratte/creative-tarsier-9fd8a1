@@ -8,6 +8,7 @@ import { DepartmentsPage } from './pages/DepartmentsPage'
 import { EmployeesPage } from './pages/EmployeesPage'
 import { LogsPage } from './pages/LogsPage'
 import { McpPage } from './pages/McpPage'
+import { MeetingsPage } from './pages/MeetingsPage'
 import { MessengerPage } from './pages/MessengerPage'
 import { OfficePage } from './pages/OfficePage'
 import { ProvidersPage } from './pages/ProvidersPage'
@@ -34,7 +35,11 @@ export default function App() {
       event.type === 'approval.requested' ||
       event.type === 'approval.decided' ||
       event.type === 'tool.invoked' ||
-      event.type === 'messenger.message'
+      event.type === 'messenger.message' ||
+      event.type === 'office.presence' ||
+      event.type === 'office.layout' ||
+      event.type === 'meeting.updated' ||
+      event.type === 'meeting.message'
     ) {
       bump()
     }
@@ -73,10 +78,11 @@ export default function App() {
           <Route path="/tasks" element={<TasksPage refreshKey={refreshKey} />} />
           <Route path="/tools" element={<ToolsPage refreshKey={refreshKey} />} />
           <Route path="/messenger" element={<MessengerPage refreshKey={refreshKey} />} />
+          <Route path="/meetings" element={<MeetingsPage refreshKey={refreshKey} />} />
+          <Route path="/office" element={<OfficePage />} />
           <Route path="/mcp" element={<McpPage refreshKey={refreshKey} />} />
           <Route path="/providers" element={<ProvidersPage refreshKey={refreshKey} />} />
           <Route path="/logs" element={<LogsPage refreshKey={refreshKey} />} />
-          <Route path="/office" element={<OfficePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

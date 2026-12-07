@@ -18,6 +18,15 @@ from app.models.phase2 import (
     McpServer,
     ToolInvocation,
 )
+from app.models.office import (
+    EmployeePresence,
+    Meeting,
+    MeetingMessage,
+    MeetingParticipant,
+    MeetingVote,
+    OfficeFurniture,
+    OfficeRoom,
+)
 
 __all__ = [
     "ActionLog",
@@ -32,7 +41,14 @@ __all__ = [
     "CostRecord",
     "Department",
     "Employee",
+    "EmployeePresence",
+    "Meeting",
+    "MeetingMessage",
+    "MeetingParticipant",
+    "MeetingVote",
     "McpServer",
+    "OfficeFurniture",
+    "OfficeRoom",
     "SystemSetting",
     "Task",
     "ToolInvocation",

@@ -12,6 +12,8 @@ from app.api import (
     messenger,
     mcp,
     files,
+    office,
+    meetings,
 )
 
 
@@ -27,3 +29,5 @@ api_router.include_router(tools.router, prefix="/tools", tags=["Werkzeuge"])
 api_router.include_router(messenger.router, prefix="/messenger", tags=["Messenger"])
 api_router.include_router(mcp.router, prefix="/mcp", tags=["MCP"])
 api_router.include_router(files.router, prefix="/files", tags=["Dateien"])
+api_router.include_router(office.router, prefix="/office", tags=["Büro"])
+api_router.include_router(meetings.router, prefix="/meetings", tags=["Besprechungen"])
