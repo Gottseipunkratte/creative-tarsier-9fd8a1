@@ -123,27 +123,27 @@ Ohne konfigurierten/aktivierten Provider: API liefert klare Fehler (`provider_no
 
 API-Schlüssel werden mit Fernet (Schlüssel aus `ENCRYPTION_KEY` / abgeleitet) verschlüsselt gespeichert; Klartext nie in Logs.
 
-## 5. Agenten-Laufzeit (Queue / Limits / Loop-Schutz)
+## 5. Agenten-Laufzeit (Queue / Limits / Loop-Schutz / Tools)
 
 1. Aufgabe wird zugewiesen → Job in `agent_jobs` (Status `queued`).
 2. Worker-Pool (asyncio) holt Jobs bis `max_parallel_requests`.
 3. Vor Start: Not-Aus prüfen, Tages-Token-/Kostenlimit prüfen, Mitarbeiter aktiv + Provider gesetzt.
-4. Ausführung: Provider.chat mit Mitarbeiter-Systemprompt + Aufgabenkontext.
-5. Bei Fehler: Retry mit Backoff bis `max_attempts`; danach `fehlgeschlagen`.
-6. Loop-Schutz Phase 1: gleiche Aufgabe nicht erneut enqueuen solange aktiver Job existiert; max. N Job-Versuche; Statusübergänge begrenzt.
+4. Ausführung: `run_agent_with_tools` – LLM mit Tool-Schema, bis zu 8 Iterationen Tool→Ergebnis→LLM.
+5. Bei Fehler: Retry bis `max_attempts`; danach `fehlgeschlagen`.
+6. Loop-Schutz: kein Doppel-Enqueue aktiver Jobs; Kollaboration mit Fingerprint-/Ping-Pong-/Kettenlimit-Schutz.
 7. Kosten in `cost_records` buchen; Events via WebSocket.
 
-## 6. Tool- und Berechtigungssystem (Grundlage Phase 1, Ausbau Phase 2)
+## 6. Tool- und Berechtigungssystem (Phase 2)
 
-- Jeder Mitarbeiter hat `permissions` (JSON-Flags), z. B. `files.read`, `files.write`, `code.execute`, `git`, `web.search`, `approve.required`.
-- Phase 1: Rechte werden gespeichert und in API/UI verwaltet; Tool-Aufrufe folgen in Phase 2.
-- Gefährliche Aktionen erfordern später Freigabe; Phase 1: Not-Aus + Aktionsprotokoll.
+- `app/tools/registry.py`: zentrale Registry mit Permission-Check.
+- Tools u. a.: `files.*`, `docs.pdf|docx|xlsx|pptx`, `git.*`, `terminal.run`, `web.fetch|search`, `mcp.*`, `task.handoff|ask|qm_return`.
+- Gefährliche Tools (`files.delete`, `terminal.run`, `git.push`, …) erzeugen `approval_requests` und laufen erst nach CEO-Freigabe.
+- Arbeitsbereiche: `data/workspaces/{employee_id}/`, gemeinsame Projekte unter `data/projects/`.
 
-## 7. Sandbox (Phase 2+)
+## 7. Sandbox (Phase 2)
 
-- Pro Mitarbeiter Arbeitsverzeichnis unter `data/workspaces/{employee_id}/`.
-- Ausführung nur innerhalb erlaubter Pfade; Timeout; kein Netzwerk standardmäßig (konfigurierbar).
-- Phase 1: Verzeichnisstruktur vorbereitet, Ausführung noch nicht aktiv.
+- `app/sandbox/executor.py`: Subprocess mit cwd im Workspace, Timeout, bereinigtem Env, Path-Traversal-Schutz.
+- Netzwerk standardmäßig aus (`network=False`), für `git.push`/explizite Aufrufe optional an.
 
 ## 8. WebSocket-Events
 

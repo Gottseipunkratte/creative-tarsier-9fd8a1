@@ -1,3 +1,3 @@
-"""Tool-Registry – Ausbau in Phase 2."""
+from app.tools.registry import registry
 
-TOOL_REGISTRY: dict[str, dict] = {}
+__all__ = ["registry"]

@@ -12,6 +12,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.db.session import Base, SessionLocal, get_db
 from app.main import create_app
+from app import models  # noqa: F401  — registriert Phase-1/2-Tabellen
 from app.seed import seed_defaults
 from tests.fixtures.mock_openai_server import MockOpenAIServer
 

@@ -1,6 +1,18 @@
 from fastapi import APIRouter
 
-from app.api import departments, employees, tasks, providers, dashboard, system, jobs
+from app.api import (
+    departments,
+    employees,
+    tasks,
+    providers,
+    dashboard,
+    system,
+    jobs,
+    tools,
+    messenger,
+    mcp,
+    files,
+)
 
 
 api_router = APIRouter()
@@ -11,3 +23,7 @@ api_router.include_router(providers.router, prefix="/providers", tags=["KI-Provi
 api_router.include_router(dashboard.router, prefix="/dashboard", tags=["Dashboard"])
 api_router.include_router(system.router, prefix="/system", tags=["System"])
 api_router.include_router(jobs.router, prefix="/jobs", tags=["Jobs"])
+api_router.include_router(tools.router, prefix="/tools", tags=["Werkzeuge"])
+api_router.include_router(messenger.router, prefix="/messenger", tags=["Messenger"])
+api_router.include_router(mcp.router, prefix="/mcp", tags=["MCP"])
+api_router.include_router(files.router, prefix="/files", tags=["Dateien"])
