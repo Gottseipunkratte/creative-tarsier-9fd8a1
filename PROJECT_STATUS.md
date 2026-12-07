@@ -2,7 +2,7 @@
 
 **Aktuelle Phase:** 5 – Fertigstellung (umgesetzt, mit ehrlicher Lückenliste)  
 **Branch:** `cursor/phase5-fertigstellung-cdcc` (basiert auf Phase 4)  
-**PRs:** #1 · #2 · #4 · #5 · Phase 5 gestapelt auf #5
+**PRs:** #1 · #2 · #4 · #5 · #6 Phase 5 (gestapelt auf #5)
 
 ## Fortschritt
 
