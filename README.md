@@ -42,6 +42,19 @@ cd frontend && npm run typecheck && npm test && npm run build
 
 Der OpenAI-kompatible Mock-Server liegt nur unter `backend/tests/fixtures/` und wird nicht im Produktivcode verwendet.
 
+## Serverversion
+
+```bash
+# Docker
+docker compose up --build
+
+# oder Startskript (baut Frontend und dient SPA über FastAPI)
+./scripts/start-server.sh
+```
+
+Optional Auth: `FIRMA_AUTH_TOKEN=...` oder `POST /api/system/auth/enable`.  
+RTX-2080-Ti-Presets: `GET /api/presets/rtx-2080-ti` bzw. `docs/rtx-2080-ti-presets.md`.
+
 ## Phase 1 Funktionen
 
 - Mitarbeiter- und Abteilungsverwaltung

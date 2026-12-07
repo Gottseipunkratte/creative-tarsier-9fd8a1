@@ -27,6 +27,15 @@ from app.models.office import (
     OfficeFurniture,
     OfficeRoom,
 )
+from app.models.phase4 import (
+    DailyReport,
+    EconomyLedger,
+    KnowledgeEntry,
+    KnowledgeLink,
+    Notification,
+    ScheduledJob,
+    VoiceMessage,
+)
 
 __all__ = [
     "ActionLog",
@@ -39,17 +48,24 @@ __all__ = [
     "ChatMessage",
     "CollaborationEvent",
     "CostRecord",
+    "DailyReport",
     "Department",
+    "EconomyLedger",
     "Employee",
     "EmployeePresence",
+    "KnowledgeEntry",
+    "KnowledgeLink",
     "Meeting",
     "MeetingMessage",
     "MeetingParticipant",
     "MeetingVote",
     "McpServer",
+    "Notification",
     "OfficeFurniture",
     "OfficeRoom",
+    "ScheduledJob",
     "SystemSetting",
     "Task",
     "ToolInvocation",
+    "VoiceMessage",
 ]

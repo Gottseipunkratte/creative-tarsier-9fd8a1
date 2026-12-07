@@ -88,7 +88,27 @@ export interface Dashboard {
   emergency_stop: boolean
   providers_configured: number
   providers_enabled: number
-  system_resources: Record<string, number>
+  system_resources: Record<string, unknown> & {
+    cpu_percent: number
+    ram_percent: number
+    ram_used_gb: number
+    ram_total_gb: number
+    disk_percent: number
+    disk_free_gb: number
+    gpu?: {
+      available: boolean
+      message: string
+      gpus: {
+        name: string
+        gpu_util_percent: number
+        vram_used_mb: number
+        vram_total_mb: number
+      }[]
+    }
+    last_results?: { id: number; title: string; summary: string }[]
+    recent_errors?: { id: number; error?: string | null; task_id?: number | null }[]
+    unread_notifications?: number
+  }
 }
 
 export interface ActionLog {

@@ -24,11 +24,28 @@ def _set_sqlite_pragma(dbapi_connection, _connection_record) -> None:  # noqa: A
     cursor.close()
 
 
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+_default_session_factory = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+SessionLocal = _default_session_factory
+_session_factory = _default_session_factory
+
+
+def configure_session_factory(factory: sessionmaker[Session] | None = None) -> None:
+    """Erlaubt Tests, dieselbe Session-Factory wie get_db zu nutzen (Middleware/Scheduler)."""
+    global SessionLocal, _session_factory
+    if factory is None:
+        _session_factory = _default_session_factory
+        SessionLocal = _default_session_factory
+    else:
+        _session_factory = factory
+        SessionLocal = factory
+
+
+def get_session_factory() -> sessionmaker[Session]:
+    return _session_factory
 
 
 def get_db() -> Generator[Session, None, None]:
-    db = SessionLocal()
+    db = _session_factory()
     try:
         yield db
     finally:

@@ -16,7 +16,14 @@ class Settings(BaseSettings):
     max_job_attempts: int = 3
     daily_token_limit: int = 500_000
     daily_cost_limit_usd: float = 50.0
-    cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    cors_origins: list[str] = [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:8080",
+        "http://127.0.0.1:8080",
+    ]
+    auth_token: str = ""
+    server_mode: bool = False
 
     def resolved_database_url(self) -> str:
         if self.database_url:

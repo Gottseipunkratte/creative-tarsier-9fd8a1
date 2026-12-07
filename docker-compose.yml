@@ -1,0 +1,17 @@
+services:
+  firma:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - FIRMA_AUTH_TOKEN=${FIRMA_AUTH_TOKEN:-}
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY:-change-me-in-production-32bytes!!}
+      - MAX_PARALLEL_REQUESTS=1
+      - DAILY_TOKEN_LIMIT=250000
+      - DAILY_COST_LIMIT_USD=20
+    volumes:
+      - firma-data:/data
+    restart: unless-stopped
+
+volumes:
+  firma-data:

@@ -52,14 +52,15 @@
 
 ## Phase 4 – Erweiterungen
 
-- [ ] Second Brain (FTS, Kategorien, Verknüpfungen, persönliches Gedächtnis)
-- [ ] Automatisierung / Zeitplaner
-- [ ] Virtuelle Wirtschaft (abschaltbar)
-- [ ] Erweiterte Statistiken
-- [ ] Optionale Sprachnachrichten
-- [ ] Serverversion (Browserzugriff)
-- [ ] Besprechungen (Diskussion, Protokolle, Abstimmungen)
-- [ ] Messenger-Erweiterungen
+- [x] Second Brain (FTS, Kategorien, Verknüpfungen, persönliches Gedächtnis)
+- [x] Automatisierung / Zeitplaner
+- [x] Virtuelle Wirtschaft (abschaltbar)
+- [x] Erweiterte Statistiken / Dashboard (CPU/RAM/GPU/VRAM)
+- [x] Optionale Sprachnachrichten
+- [x] Serverversion (Browserzugriff, Auth-Token, Docker)
+- [x] RTX 2080 Ti Modell-Presets
+- [x] Besprechungen (Diskussion, Protokolle, Abstimmungen) – Phase 3
+- [x] Messenger-Erweiterungen – Phase 2/3 Basis
 
 ---
 
