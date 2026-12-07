@@ -1,0 +1,1 @@
+"""Test-only fixtures. Diese Module dürfen nicht im Produktivcode importiert werden."""

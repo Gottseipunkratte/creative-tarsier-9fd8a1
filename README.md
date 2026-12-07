@@ -1,20 +1,52 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Virtuelle KI-Firma (AI Company Manager)
 
-# Run and deploy your AI Studio app
+Vollständige virtuelle Firma mit KI-Mitarbeitern: Verwaltung, echte Aufgabenbearbeitung über konfigurierbare LLM-Provider, Dashboard und WebSockets. UI komplett auf Deutsch.
 
-This contains everything you need to run your app locally.
+## Struktur
 
-View your app in AI Studio: https://ai.studio/apps/f2b5c013-9720-49ce-84db-60643bce4b12
+- `backend/` – Python FastAPI + SQLite (SQLAlchemy, Alembic)
+- `frontend/` – React + TypeScript (Vite)
+- `ARCHITECTURE.md` – Architekturplan
+- `docs/TASKS.md` – Phasen-Aufgabenliste
+- `PROJECT_STATUS.md` – aktueller Fortschritt
 
-## Run Locally
+## Schnellstart
 
-**Prerequisites:**  Node.js
+### Backend
 
+```bash
+cd backend
+pip install -r requirements.txt
+PYTHONPATH=. python -m uvicorn app.main:app --reload --port 8000
+```
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+### Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Öffnen: http://127.0.0.1:5173
+
+## Tests
+
+```bash
+# Backend
+cd backend && PYTHONPATH=. python -m pytest -q
+
+# Frontend
+cd frontend && npm run typecheck && npm test && npm run build
+```
+
+Der OpenAI-kompatible Mock-Server liegt nur unter `backend/tests/fixtures/` und wird nicht im Produktivcode verwendet.
+
+## Phase 1 Funktionen
+
+- Mitarbeiter- und Abteilungsverwaltung
+- Aufgaben mit 10 Status + Kanban
+- KI-Provider (OpenAI, Anthropic, Gemini, xAI, Ollama, LM Studio, OpenAI-kompatibel)
+- Verschlüsselte API-Schlüssel, Queue, Limits, Retries, Kosten (echt/virtuell)
+- Aktionsprotokoll, Not-Aus, Dashboard, WebSockets
+- Hell-/Dunkelmodus
