@@ -1,6 +1,6 @@
 # Aufgabenliste – Virtuelle KI-Firma
 
-## Phase 1 – Grundsystem (aktuell)
+## Phase 1 – Grundsystem
 
 ### Dokumentation
 - [x] ARCHITECTURE.md
@@ -10,48 +10,30 @@
 ### Backend
 - [x] FastAPI-App, Config, SQLite + SQLAlchemy + Alembic
 - [x] Modelle: Abteilungen, Mitarbeiter, Aufgaben, Provider, Kosten, Logs, Settings, Jobs
-- [x] CRUD Abteilungen
-- [x] CRUD Mitarbeiter (Profil, Persönlichkeit, Rechte, Modell)
-- [x] Aufgabenverwaltung mit 10 Status + Statusübergängen
-- [x] Provider-Interface + Adapter (OpenAI, Anthropic, Gemini, xAI, Ollama, LM Studio, OpenAI-kompatibel)
-- [x] Verschlüsselte API-Schlüssel
-- [x] Queue, Parallelitätslimit, Token-/Kostenlimits, Retries
-- [x] Kostenerfassung (echt vs. virtuell)
-- [x] Aktionsprotokoll
-- [x] Not-Aus
-- [x] Dashboard-API
-- [x] WebSocket-Events
+- [x] CRUD Abteilungen / Mitarbeiter / Aufgaben (10 Status)
+- [x] Provider-Interface + Adapter
+- [x] Verschlüsselte API-Schlüssel, Queue, Limits, Retries, Kosten, Not-Aus, Dashboard, WebSockets
 - [x] pytest + Mock-OpenAI-Server (nur Tests)
 
 ### Frontend
-- [x] Vite + React + TypeScript, UI komplett Deutsch
-- [x] Hell-/Dunkelmodus
-- [x] Layout (Sidebar, Header)
-- [x] Dashboard
-- [x] Mitarbeiterverwaltung
-- [x] Abteilungsverwaltung
-- [x] Aufgaben-Kanban (10 Status)
-- [x] Provider-Einstellungen (klarer Hinweis ohne Provider)
-- [x] Aktionsprotokoll-Ansicht
-- [x] Not-Aus-Steuerung
-- [x] WebSocket-Anbindung
-- [x] Typecheck + Build + Vitest
+- [x] Vite + React + TypeScript, UI Deutsch, Hell/Dunkel, Dashboard, Verwaltung, Kanban, Provider, Logs
 
 ---
 
-## Phase 2 – Produktive Mitarbeiter
+## Phase 2 – Produktive Mitarbeiter (aktuell)
 
-- [ ] Tool-Registry + Berechtigungsprüfung
-- [ ] Dateiverwaltung (Arbeitsbereiche, Projektordner)
-- [ ] Code schreiben/ausführen in Sandbox
-- [ ] Dokumente (PDF, DOCX, XLSX, PPTX)
-- [ ] Git-Operationen (mit Freigabe)
-- [ ] Internetrecherche / MCP-Anbindung
-- [ ] Zusammenarbeit: Aufgaben weitergeben, Rückfragen
-- [ ] Qualitätsmanagement-Workflow
-- [ ] Loop-Schutz erweitert (Doppelarbeit, unkontrollierte Ketten)
-- [ ] Messenger (DM, Gruppen, Kanäle) – Grundgerüst
-- [ ] Tests für Tools/Sandbox
+- [x] Tool-Registry + Berechtigungsprüfung
+- [x] Dateiverwaltung (Arbeitsbereiche, Projektordner)
+- [x] Code/Terminal in Sandbox
+- [x] Dokumente (PDF, DOCX, XLSX, PPTX)
+- [x] Git-Operationen (Push mit Freigabe)
+- [x] Internetrecherche / HTTP + MCP-Anbindung
+- [x] Agenten-Schleife mit Tool-Aufrufen
+- [x] Zusammenarbeit: Weitergabe, Rückfragen, Loop-/Duplikatschutz
+- [x] Qualitätsmanagement-Rückgabe zur Überarbeitung
+- [x] Freigabepflicht für gefährliche Aktionen
+- [x] Messenger (DM, Kanäle, Verlauf, Suche, Anhänge)
+- [x] Tests für Tools/Sandbox/Messenger/Kollaboration
 
 ---
 
@@ -76,7 +58,7 @@
 - [ ] Optionale Sprachnachrichten
 - [ ] Serverversion (Browserzugriff)
 - [ ] Besprechungen (Diskussion, Protokolle, Abstimmungen)
-- [ ] Vollständiger Messenger
+- [ ] Messenger-Erweiterungen
 
 ---
 

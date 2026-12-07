@@ -1,11 +1,19 @@
-"""Sandbox für Programmausführung – Ausbau in Phase 2."""
+"""Sandbox für Programmausführung."""
 
-from pathlib import Path
+from app.sandbox.executor import (
+    SandboxError,
+    SandboxResult,
+    project_root,
+    resolve_safe_path,
+    run_in_sandbox,
+    workspace_root,
+)
 
-from app.config import get_settings
-
-
-def workspace_path(employee_id: int) -> Path:
-    path = get_settings().data_dir / "workspaces" / str(employee_id)
-    path.mkdir(parents=True, exist_ok=True)
-    return path
+__all__ = [
+    "SandboxError",
+    "SandboxResult",
+    "project_root",
+    "resolve_safe_path",
+    "run_in_sandbox",
+    "workspace_root",
+]

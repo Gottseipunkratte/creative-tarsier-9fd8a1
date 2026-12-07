@@ -17,7 +17,10 @@ class ProviderError(Exception):
 @dataclass
 class ChatMessage:
     role: str
-    content: str
+    content: str | None = None
+    name: str | None = None
+    tool_call_id: str | None = None
+    tool_calls: list[dict[str, Any]] | None = None
 
 
 @dataclass
@@ -27,6 +30,7 @@ class ChatResult:
     completion_tokens: int = 0
     real_cost_usd: float = 0.0
     model: str = ""
+    tool_calls: list[dict[str, Any]] = field(default_factory=list)
     raw: dict[str, Any] = field(default_factory=dict)
 
 

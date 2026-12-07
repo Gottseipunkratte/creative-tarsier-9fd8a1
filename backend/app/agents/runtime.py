@@ -11,8 +11,10 @@ from app.config import get_settings
 from app.db.session import SessionLocal
 from app.models.entities import AgentJob, AiProvider, CostRecord, Employee, SystemSetting, Task
 from app.models.enums import ActorType, JobStatus, TaskStatus, WorkStatus
+from app.agents.tool_loop import run_agent_with_tools
 from app.providers.base import ChatMessage, ProviderError
 from app.providers.factory import build_provider
+from app.sandbox.executor import workspace_root
 from app.security.crypto import decrypt_secret
 from app.security.emergency import get_emergency_stop
 from app.services.logging import log_action
@@ -250,6 +252,7 @@ class AgentRuntime:
                 }
             )
 
+            workspace_root(employee.id)
             system_prompt = employee.system_prompt or (
                 f"Du bist {employee.first_name} {employee.last_name}, "
                 f"Position: {employee.position}. Persönlichkeit: {employee.personality}. "
@@ -262,13 +265,22 @@ class AgentRuntime:
                     content=(
                         f"Aufgabe #{task.id}: {task.title}\n\n"
                         f"{task.description}\n\n"
-                        "Liefere ein konkretes Arbeitsergebnis. Erfinde keine Tools, die du nicht hast."
+                        "Nutze verfügbare Werkzeuge für echte Dateien/Ergebnisse. "
+                        "Erfinde keine Tools und keine Ergebnisse."
                     ),
                 ),
             ]
 
             try:
-                result = await provider.chat(messages, model=employee.model_name)
+                result, tool_trace = await run_agent_with_tools(
+                    db,
+                    provider=provider,
+                    employee=employee,
+                    task=task,
+                    model=employee.model_name,
+                    messages=messages,
+                    job_id=job.id,
+                )
             except ProviderError as exc:
                 await self._fail_or_retry(db, job, employee, task, f"{exc.code}: {exc.message}")
                 return
@@ -289,18 +301,27 @@ class AgentRuntime:
             )
             db.add(cost)
 
-            job.status = JobStatus.COMPLETED
-            job.result = {"content": result.content}
+            awaiting_approval = any(
+                (item.get("result") or {}).get("requires_approval") for item in tool_trace
+            )
+            job.result = {"content": result.content, "tools": tool_trace}
             job.finished_at = datetime.now(timezone.utc)
             job.last_error = None
             task.result_summary = result.content
-            task.status = TaskStatus.WARTET_AUF_FREIGABE
-            employee.work_status = WorkStatus.IDLE
+            if awaiting_approval:
+                job.status = JobStatus.COMPLETED
+                task.status = TaskStatus.WARTET_AUF_RUECKMELDUNG
+                employee.work_status = WorkStatus.WAITING
+            else:
+                job.status = JobStatus.COMPLETED
+                task.status = TaskStatus.WARTET_AUF_FREIGABE
+                employee.work_status = WorkStatus.IDLE
             memory = list(employee.memory or [])
             memory.append(
                 {
                     "task_id": task.id,
                     "summary": result.content[:500],
+                    "tools": [t.get("tool") for t in tool_trace],
                     "at": datetime.now(timezone.utc).isoformat(),
                 }
             )
@@ -312,7 +333,7 @@ class AgentRuntime:
                 action="job.completed",
                 actor_type=ActorType.EMPLOYEE,
                 actor_id=str(employee.id),
-                details={"job_id": job.id, "task_id": task.id},
+                details={"job_id": job.id, "task_id": task.id, "tools": len(tool_trace)},
             )
             hub.broadcast_sync(
                 {

@@ -7,9 +7,12 @@ import { DashboardPage } from './pages/DashboardPage'
 import { DepartmentsPage } from './pages/DepartmentsPage'
 import { EmployeesPage } from './pages/EmployeesPage'
 import { LogsPage } from './pages/LogsPage'
+import { McpPage } from './pages/McpPage'
+import { MessengerPage } from './pages/MessengerPage'
 import { OfficePage } from './pages/OfficePage'
 import { ProvidersPage } from './pages/ProvidersPage'
 import { TasksPage } from './pages/TasksPage'
+import { ToolsPage } from './pages/ToolsPage'
 
 export default function App() {
   const [refreshKey, setRefreshKey] = useState(0)
@@ -27,7 +30,11 @@ export default function App() {
       event.type === 'job.running' ||
       event.type === 'employee.status' ||
       event.type === 'action.logged' ||
-      event.type === 'cost.recorded'
+      event.type === 'cost.recorded' ||
+      event.type === 'approval.requested' ||
+      event.type === 'approval.decided' ||
+      event.type === 'tool.invoked' ||
+      event.type === 'messenger.message'
     ) {
       bump()
     }
@@ -64,6 +71,9 @@ export default function App() {
           <Route path="/employees" element={<EmployeesPage refreshKey={refreshKey} />} />
           <Route path="/departments" element={<DepartmentsPage refreshKey={refreshKey} />} />
           <Route path="/tasks" element={<TasksPage refreshKey={refreshKey} />} />
+          <Route path="/tools" element={<ToolsPage refreshKey={refreshKey} />} />
+          <Route path="/messenger" element={<MessengerPage refreshKey={refreshKey} />} />
+          <Route path="/mcp" element={<McpPage refreshKey={refreshKey} />} />
           <Route path="/providers" element={<ProvidersPage refreshKey={refreshKey} />} />
           <Route path="/logs" element={<LogsPage refreshKey={refreshKey} />} />
           <Route path="/office" element={<OfficePage />} />

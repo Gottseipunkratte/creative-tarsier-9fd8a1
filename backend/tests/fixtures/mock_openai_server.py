@@ -51,14 +51,69 @@ class _Handler(BaseHTTPRequestHandler):
 
         if self.path.startswith("/v1/chat/completions"):
             self.server.request_count += 1
+            messages = payload.get("messages") or []
+            tools = payload.get("tools") or []
+            has_tool_result = any(m.get("role") == "tool" for m in messages)
             user_text = ""
-            for msg in payload.get("messages") or []:
+            for msg in messages:
                 if msg.get("role") == "user":
                     user_text = msg.get("content") or ""
+
+            # Phase-2: bei Tools und Auftrag „schreibe Datei“ einmal tool_call liefern
+            if tools and not has_tool_result and (
+                "datei" in user_text.lower()
+                or "file" in user_text.lower()
+                or "TOOL_WRITE" in user_text
+            ):
+                self._json(
+                    200,
+                    {
+                        "id": "chatcmpl-tool",
+                        "object": "chat.completion",
+                        "model": payload.get("model") or "mock-model",
+                        "choices": [
+                            {
+                                "index": 0,
+                                "message": {
+                                    "role": "assistant",
+                                    "content": None,
+                                    "tool_calls": [
+                                        {
+                                            "id": "call_files_write",
+                                            "type": "function",
+                                            "function": {
+                                                "name": "files_write",
+                                                "arguments": json.dumps(
+                                                    {
+                                                        "path": "ergebnis.txt",
+                                                        "content": "Echtes Testergebnis aus Tool-Schleife",
+                                                    }
+                                                ),
+                                            },
+                                        }
+                                    ],
+                                },
+                                "finish_reason": "tool_calls",
+                            }
+                        ],
+                        "usage": {
+                            "prompt_tokens": 20,
+                            "completion_tokens": 10,
+                            "total_tokens": 30,
+                        },
+                    },
+                )
+                return
+
             content = (
                 "[TEST-MOCK] Arbeitsergebnis für: "
                 + (user_text[:120] if user_text else "ohne Inhalt")
             )
+            if has_tool_result:
+                content = (
+                    "[TEST-MOCK] Aufgabe mit Tools abgeschlossen. "
+                    "Datei wurde im Arbeitsbereich geschrieben."
+                )
             self._json(
                 200,
                 {

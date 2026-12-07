@@ -80,6 +80,91 @@ export const api = {
       }),
     logs: () => request<ActionLog[]>('/system/action-logs'),
   },
+  tools: {
+    list: (employeeId?: number) =>
+      request<{ name: string; description: string; permission: string; dangerous: boolean }[]>(
+        `/tools${employeeId ? `?employee_id=${employeeId}` : ''}`,
+      ),
+    invoke: (body: Record<string, unknown>) =>
+      request<{
+        ok: boolean
+        data: Record<string, unknown>
+        error?: string | null
+        requires_approval?: boolean
+        approval_id?: number | null
+      }>('/tools/invoke', { method: 'POST', body: JSON.stringify(body) }),
+    approvals: () =>
+      request<
+        {
+          id: number
+          employee_id: number
+          task_id?: number | null
+          tool_name: string
+          arguments: Record<string, unknown>
+          reason: string
+          status: string
+          created_at?: string | null
+        }[]
+      >('/tools/approvals'),
+    decide: (id: number, approve: boolean, note = '') =>
+      request<Record<string, unknown>>(`/tools/approvals/${id}/decide`, {
+        method: 'POST',
+        body: JSON.stringify({ approve, note }),
+      }),
+    invocations: () => request<Record<string, unknown>[]>('/tools/invocations'),
+  },
+  messenger: {
+    channels: () =>
+      request<{ id: number; name: string; channel_type: string }[]>('/messenger/channels'),
+    createChannel: (body: Record<string, unknown>) =>
+      request<{ id: number; name: string; channel_type: string }>('/messenger/channels', {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
+    dm: (other_key: string) =>
+      request<{ id: number; name: string; channel_type: string }>('/messenger/dm', {
+        method: 'POST',
+        body: JSON.stringify({ other_key }),
+      }),
+    history: (channelId: number) =>
+      request<
+        {
+          id: number
+          sender_key: string
+          body: string
+          created_at?: string | null
+          attachments: { id: number; filename: string; size_bytes: number }[]
+        }[]
+      >(`/messenger/channels/${channelId}/messages`),
+    post: (channelId: number, body: string) =>
+      request<{ id: number }>(`/messenger/channels/${channelId}/messages`, {
+        method: 'POST',
+        body: JSON.stringify({ body }),
+      }),
+    search: (q: string) =>
+      request<{ id: number; channel_id: number; body: string; sender_key: string }[]>(
+        `/messenger/search?q=${encodeURIComponent(q)}`,
+      ),
+  },
+  files: {
+    list: (employeeId: number, path = '.') =>
+      request<{ path: string; entries: { name: string; type: string; size?: number | null }[] }>(
+        `/files/workspaces/${employeeId}?path=${encodeURIComponent(path)}`,
+      ),
+    read: (employeeId: number, path: string) =>
+      request<{ path: string; content?: string }>(
+        `/files/workspaces/${employeeId}/read?path=${encodeURIComponent(path)}`,
+      ),
+  },
+  mcp: {
+    list: () =>
+      request<{ id: number; name: string; transport: string; endpoint: string; is_enabled: boolean }[]>(
+        '/mcp',
+      ),
+    create: (body: Record<string, unknown>) =>
+      request<{ id: number; name: string }>('/mcp', { method: 'POST', body: JSON.stringify(body) }),
+    remove: (id: number) => request<void>(`/mcp/${id}`, { method: 'DELETE' }),
+  },
 }
 
 export function formatApiError(error: unknown): string {

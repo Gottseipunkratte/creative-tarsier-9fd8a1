@@ -15,7 +15,6 @@ class OpenAICompatibleProvider(LLMProvider):
 
     @property
     def requires_api_key(self) -> bool:
-        # Lokale Server brauchen oft keinen Schlüssel
         return self.settings.get("require_api_key", True)
 
     def _headers(self) -> dict[str, str]:
@@ -28,6 +27,21 @@ class OpenAICompatibleProvider(LLMProvider):
         base = (self.base_url or self.default_base_url).rstrip("/")
         return f"{base}{path}"
 
+    def _serialize_messages(self, messages: list[ChatMessage]) -> list[dict[str, Any]]:
+        serialized = []
+        for message in messages:
+            item: dict[str, Any] = {"role": message.role}
+            if message.content is not None:
+                item["content"] = message.content
+            if message.name:
+                item["name"] = message.name
+            if message.tool_call_id:
+                item["tool_call_id"] = message.tool_call_id
+            if message.tool_calls:
+                item["tool_calls"] = message.tool_calls
+            serialized.append(item)
+        return serialized
+
     async def chat(
         self,
         messages: list[ChatMessage],
@@ -37,15 +51,18 @@ class OpenAICompatibleProvider(LLMProvider):
         self.ensure_ready()
         payload: dict[str, Any] = {
             "model": model,
-            "messages": [{"role": m.role, "content": m.content} for m in messages],
+            "messages": self._serialize_messages(messages),
         }
         if "temperature" in kwargs:
             payload["temperature"] = kwargs["temperature"]
         if "max_tokens" in kwargs:
             payload["max_tokens"] = kwargs["max_tokens"]
+        if kwargs.get("tools"):
+            payload["tools"] = kwargs["tools"]
+            payload["tool_choice"] = kwargs.get("tool_choice", "auto")
 
         try:
-            async with httpx.AsyncClient(timeout=60.0) as client:
+            async with httpx.AsyncClient(timeout=90.0) as client:
                 response = await client.post(
                     self._url("/chat/completions"),
                     headers=self._headers(),
@@ -62,7 +79,9 @@ class OpenAICompatibleProvider(LLMProvider):
 
         data = response.json()
         try:
-            content = data["choices"][0]["message"]["content"] or ""
+            message = data["choices"][0]["message"]
+            content = message.get("content") or ""
+            tool_calls = message.get("tool_calls") or []
         except (KeyError, IndexError, TypeError) as exc:
             raise ProviderError("provider_invalid_response", "Ungültige Provider-Antwort") from exc
 
@@ -76,6 +95,7 @@ class OpenAICompatibleProvider(LLMProvider):
             completion_tokens=completion_tokens,
             real_cost_usd=cost,
             model=model,
+            tool_calls=list(tool_calls),
             raw=data,
         )
 
