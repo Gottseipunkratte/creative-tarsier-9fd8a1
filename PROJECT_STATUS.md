@@ -2,7 +2,7 @@
 
 **Aktuelle Phase:** 4 – Erweiterungen (umgesetzt)  
 **Branch:** `cursor/phase4-erweiterungen-cdcc` (basiert auf Phase 3)  
-**PRs:** #1 Phase 1 · #2 Phase 2 · #4 Phase 3 · Phase 4 gestapelt auf #4
+**PRs:** #1 Phase 1 · #2 Phase 2 · #4 Phase 3 · #5 Phase 4 (gestapelt auf #4)
 
 ## Fortschritt
 
