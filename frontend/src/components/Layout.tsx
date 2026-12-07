@@ -15,6 +15,7 @@ const links = [
   { to: '/economy', label: 'Wirtschaft' },
   { to: '/voice', label: 'Sprache' },
   { to: '/presets', label: 'RTX-Presets' },
+  { to: '/backup', label: 'Backup' },
   { to: '/mcp', label: 'MCP' },
   { to: '/providers', label: 'KI-Provider' },
   { to: '/logs', label: 'Aktionsprotokoll' },

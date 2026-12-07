@@ -1,42 +1,64 @@
 # Projektstatus – Virtuelle KI-Firma
 
-**Aktuelle Phase:** 4 – Erweiterungen (umgesetzt)  
-**Branch:** `cursor/phase4-erweiterungen-cdcc` (basiert auf Phase 3)  
-**PRs:** #1 Phase 1 · #2 Phase 2 · #4 Phase 3 · #5 Phase 4 (gestapelt auf #4)
+**Aktuelle Phase:** 5 – Fertigstellung (umgesetzt, mit ehrlicher Lückenliste)  
+**Branch:** `cursor/phase5-fertigstellung-cdcc` (basiert auf Phase 4)  
+**PRs:** #1 · #2 · #4 · #5 · #6 Phase 5 (gestapelt auf #5)
 
 ## Fortschritt
 
 | Bereich | Status |
 |--------|--------|
-| Phase 1 Grundsystem | erledigt (PR #1) |
-| Phase 2 Tools/Messenger | erledigt (PR #2) |
-| Phase 3 Virtuelles Büro | erledigt (PR #4) |
-| Second Brain (FTS5, Kategorien, Tags, Links, persönlich) | erledigt |
-| Auto-Capture Entscheidungen/Protokolle/Fehler+Lösungen | erledigt |
-| Zeitplaner / Automatisierung (cron, Pause, global, Guards) | erledigt |
-| Tages-/Statusberichte | erledigt |
-| Virtuelle Wirtschaft (abschaltbar, getrennt von API-Kosten) | erledigt |
-| Dashboard CPU/RAM/GPU/VRAM, Fehler, Notifications, Stats | erledigt |
-| Sprachnachrichten (optional, Transkription nur lokal) | erledigt |
-| Serverversion (Auth-Token, Docker, Startskript, Static SPA) | erledigt |
-| RTX 2080 Ti Presets (Ollama/LM Studio) | erledigt |
-| Tests + Typecheck/Build | erledigt |
+| Phasen 1–4 | erledigt |
+| Sicherheitstests + Härtung | erledigt |
+| Leistungstests (Smoke) | erledigt |
+| Backup/Restore UI+CLI (echter Restore-Test) | erledigt |
+| Tauri-Scaffold + Scripts + CI | erledigt (siehe Grenzen) |
+| Deutsche Doku (User/Admin/Dev/RTX) | erledigt |
+| Spec-Abgleich + Lückenliste | erledigt |
 
-## Testergebnisse
+## Testergebnisse (Phase 5)
 
-- Backend: **36 passed** (pytest), inkl. FTS, Automation, Economy, Voice, Auth, Presets
-- Frontend: Vitest ok, Typecheck ok, Build ok
-- GPU: `nvidia-smi` wenn vorhanden, sonst klar „nicht verfügbar“
+- Backend-Pytest inkl. Security/Backup/Perf (Ziel: gesamte Suite grün)
+- Frontend: Typecheck, Vitest inkl. Pathfinding-Perf-Smoke, Build
+- Backup-Restore: echter Roundtrip (DB + Workspace-Datei)
 
 ## Changelog
 
-### 2026-03-07 (Europe/Berlin)
-- Phase 4: Second Brain, Scheduler, Wirtschaft, Dashboard-Erweiterung, Voice, Server, RTX-Presets
-- Migration `004_phase4`
+### 2026-12-07 (Europe/Berlin)
+- Phase 5: Security/Perf-Tests, Prompt-Guard, gefährliche Tools, Backup, Tauri/CI/Doku
+- Spec-Lückenliste unten
 
-### 2026-03-07 (Europe/Berlin)
-- Phase 3: Phaser-Büro, prozedurale Pixel-Assets, A*, Presence, Besprechungen
-- Migration `003_phase3`
+## Spec-Abgleich & ehrliche Lücken-/Platzhalter-Liste
 
-## Nächste Phase (5)
-Sicherheitstests, Leistung, Tauri-Installer, Backup, Dokumentation, Abschluss-QA.
+Bewertung gegen `/docs/project-spec.md` (Abschnitte 1–20). **Behoben in Phase 5**, wo machbar.
+
+### Erfüllt / weitgehend erfüllt
+1–9, 11–16 (Kern), 17 (ohne fertige Store-Installer), 18–19, 20 (kein Fake-KI-Output im Produktivpfad)
+
+### Verbleibende Lücken (ehrlich)
+
+| Thema | Status | Hinweis |
+|------|--------|---------|
+| **PostgreSQL optional** | Lücke | Nur SQLite produktiv; kein PG-Adapter |
+| **Projektverwaltung Vertiefung** | Teilweise | Tasks/Kanban ja; Meilensteine/Abhängigkeiten/Deadlines/Änderungsverlauf nur rudimentär/fehlend |
+| **Grafiken/Marketing-Tools** | Teilweise | Docs-Formate ja; echte Design-Tool-Anbindung fehlt |
+| **Discord-Bots / Spiele als Produktlinie** | Lücke | Als mögliche IT-Aufträge denkbar, keine dedizierten Module |
+| **Mitarbeiter: Profilbild-Upload / individuelles Sprite-Aussehen** | Teilweise | Felder vorhanden; Upload/Custom-Sprites begrenzt |
+| **Leistungsstatistik je Mitarbeiter** | Teilweise | Kosten/Jobs/Tasks vorhanden; eigene Statistik-UI dünn |
+| **Messenger: echte Push-Benachrichtigungen / Rich-Presence** | Teilweise | In-App + WS; keine OS-Push |
+| **Sprachnachrichten-Transkription** | Optional deaktiviert | Nur wenn lokales Whisper vorhanden – sonst klar aus |
+| **web.publish / messenger.external Versand** | Platzhalter nach Freigabe | Freigabepflicht echt; tatsächlicher Versandkanal nicht verdrahtet (bewusst, kein stiller Netz-Missbrauch) |
+| **billing.spend Abbuchung** | Freigabe echt, Charge nein | Autorisierungspfad; keine Payment-Provider-Anbindung |
+| **Sandbox-Isolation** | Gehärtet, nicht Container | Prozess+Pfad-Guards; kein gVisor/Firejail/seccomp-Profil |
+| **Tauri Windows NSIS/MSI** | Nicht in Cloud-VM gebaut | Scaffold+Script+CI-Job-Vorlage; Build auf Windows 10/11 |
+| **Tauri Linux Deb/AppImage** | Scaffold; Full-Bundle braucht Sidecar+WebKit-Deps | In CI nur Version-Check/`continue-on-error` |
+| **Backend-Sidecar PyInstaller** | Script vorhanden | Nicht als fertiges Binary committen; lokal/CI bauen |
+| **End-to-End Lasttest Phaser 60 fps** | Smoke only | Kein automatisierter GPU-Framebench |
+| **Automatische Backups Rotation/Retention** | Teilweise | Tägliches Auto-Backup; keine Löschpolitik/Remote-Ziel |
+| **Server Auth fein granular (RBAC UI)** | Teilweise | Token-Gate; kein Mehrbenutzer-RBAC |
+| **Referenz-UI 1:1 Pixel-Parität** | Stil ok | Prozedurale Pixel-Assets, nicht die Original-Screenshots pixelgleich |
+
+### Bewusst nicht gefälscht
+- Keine erfundenen KI-Arbeitsergebnisse
+- Keine vorgetäuschte Transkription ohne Engine
+- Keine stillen externen Posts ohne konfigurierten Kanal

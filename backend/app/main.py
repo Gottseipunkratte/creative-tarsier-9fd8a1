@@ -35,6 +35,9 @@ async def lifespan(app: FastAPI):
         seed_defaults(db)
         ensure_fts(db)
         ensure_server_auth_token(db)
+        from app.backup.service import maybe_auto_backup
+
+        maybe_auto_backup(db)
     finally:
         db.close()
     hub.set_loop(asyncio.get_running_loop())

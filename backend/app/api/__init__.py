@@ -20,6 +20,7 @@ from app.api import (
     notifications,
     voice,
     presets,
+    backup,
 )
 
 
@@ -43,3 +44,4 @@ api_router.include_router(economy.router, prefix="/economy", tags=["Virtuelle Wi
 api_router.include_router(notifications.router, prefix="/notifications", tags=["Benachrichtigungen"])
 api_router.include_router(voice.router, prefix="/voice", tags=["Sprachnachrichten"])
 api_router.include_router(presets.router, prefix="/presets", tags=["Modell-Presets"])
+api_router.include_router(backup.router, prefix="/backup", tags=["Backup"])

@@ -4,6 +4,7 @@ import { api } from './api/client'
 import { Layout } from './components/Layout'
 import { useWebSocket } from './hooks/useWebSocket'
 import { AutomationPage } from './pages/AutomationPage'
+import { BackupPage } from './pages/BackupPage'
 import { BrainPage } from './pages/BrainPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { DepartmentsPage } from './pages/DepartmentsPage'
@@ -93,6 +94,7 @@ export default function App() {
           <Route path="/economy" element={<EconomyPage refreshKey={refreshKey} />} />
           <Route path="/voice" element={<VoicePage refreshKey={refreshKey} />} />
           <Route path="/presets" element={<PresetsPage refreshKey={refreshKey} />} />
+          <Route path="/backup" element={<BackupPage refreshKey={refreshKey} />} />
           <Route path="/mcp" element={<McpPage refreshKey={refreshKey} />} />
           <Route path="/providers" element={<ProvidersPage refreshKey={refreshKey} />} />
           <Route path="/logs" element={<LogsPage refreshKey={refreshKey} />} />

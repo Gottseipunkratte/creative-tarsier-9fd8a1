@@ -5,6 +5,7 @@ from urllib.parse import quote_plus
 
 import httpx
 
+from app.security.prompt_guard import wrap_tool_external_payload
 from app.tools.base import ToolContext, ToolResult
 
 
@@ -21,14 +22,18 @@ async def web_fetch(ctx: ToolContext, args: dict[str, Any]) -> ToolResult:
     except httpx.HTTPError as exc:
         return ToolResult(ok=False, error=f"HTTP-Fehler: {exc}")
     content = response.text[:max_bytes]
-    return ToolResult(
-        ok=response.status_code < 400,
-        data={
+    data = wrap_tool_external_payload(
+        {
             "status_code": response.status_code,
             "url": str(response.url),
             "content_type": response.headers.get("content-type"),
             "body": content,
         },
+        source=str(response.url),
+    )
+    return ToolResult(
+        ok=response.status_code < 400,
+        data=data,
         error=None if response.status_code < 400 else f"HTTP {response.status_code}",
     )
 
@@ -66,4 +71,52 @@ async def web_search(ctx: ToolContext, args: dict[str, Any]) -> ToolResult:
             )
         if len(results) >= 8:
             break
-    return ToolResult(ok=True, data={"query": query, "results": results})
+    payload = wrap_tool_external_payload({"query": query, "results": results}, source="web.search")
+    return ToolResult(ok=True, data=payload)
+
+
+def web_publish(ctx: ToolContext, args: dict[str, Any]) -> ToolResult:
+    """Externe Veröffentlichung – nur nach Freigabe (Registry markiert dangerous)."""
+    target = args.get("url") or args.get("target")
+    content = args.get("content") or args.get("body") or ""
+    if not target:
+        return ToolResult(ok=False, error="url/target erforderlich")
+    # Keine stillen Netz-Posts ohne Freigabe-Pfad; nach Freigabe nur dokumentierter Versuch
+    return ToolResult(
+        ok=True,
+        data={
+            "published": False,
+            "queued_target": target,
+            "bytes": len(str(content)),
+            "note": "Veröffentlichung freigegeben – Ausführung muss explizit konfiguriert werden",
+        },
+    )
+
+
+def messenger_external(ctx: ToolContext, args: dict[str, Any]) -> ToolResult:
+    """Echte externe Nachrichten (E-Mail/Webhook) – nur nach Freigabe."""
+    to = args.get("to") or args.get("recipient")
+    body = args.get("body") or args.get("message") or ""
+    if not to:
+        return ToolResult(ok=False, error="Empfänger (to) erforderlich")
+    return ToolResult(
+        ok=True,
+        data={
+            "sent": False,
+            "to": to,
+            "preview": str(body)[:200],
+            "note": "Externe Nachricht freigegeben – Versandkanal muss konfiguriert werden",
+        },
+    )
+
+
+def billing_spend(ctx: ToolContext, args: dict[str, Any]) -> ToolResult:
+    """Kostenpflichtige Aktion – nur nach Freigabe."""
+    amount = float(args.get("amount_usd") or 0)
+    reason = str(args.get("reason") or "kostenpflichtige Aktion")
+    if amount <= 0:
+        return ToolResult(ok=False, error="amount_usd > 0 erforderlich")
+    return ToolResult(
+        ok=True,
+        data={"authorized_amount_usd": amount, "reason": reason, "charged": False},
+    )

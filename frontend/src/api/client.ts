@@ -358,6 +358,20 @@ export const api = {
   presets: {
     rtx2080ti: () => request<Record<string, unknown>>('/presets/rtx-2080-ti'),
   },
+  backup: {
+    list: () =>
+      request<{ filename: string; size_bytes: number; modified_at?: string }[]>('/backup'),
+    create: (label?: string) =>
+      request<{ filename: string; size_bytes: number; note?: string }>('/backup', {
+        method: 'POST',
+        body: JSON.stringify({ label }),
+      }),
+    restore: (filename: string) =>
+      request<{ restored: string; note?: string }>('/backup/restore', {
+        method: 'POST',
+        body: JSON.stringify({ filename }),
+      }),
+  },
 }
 
 export function formatApiError(error: unknown): string {
