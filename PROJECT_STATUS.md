@@ -2,7 +2,7 @@
 
 **Aktuelle Phase:** 5 + Restlücken-Abschluss  
 **Branch:** `cursor/phase5-restluecken-cdcc` (basiert auf Phase 5)  
-**PRs:** #1 · #2 · #4 · #5 · #6 · Restlücken gestapelt auf #6
+**PRs:** #1 · #2 · #4 · #5 · #6 · #7 Restlücken (gestapelt auf #6)
 
 ## Fortschritt
 
