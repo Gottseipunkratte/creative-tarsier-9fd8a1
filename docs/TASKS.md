@@ -37,15 +37,16 @@
 
 ---
 
-## Phase 3 – Virtuelles Büro
+## Phase 3 – Virtuelles Büro (aktuell)
 
-- [ ] Phaser-3-Szene, Pixel-Art-Büro
-- [ ] Räume laut Spezifikation
-- [ ] Mitarbeiter-Sprites, Wegfindung
-- [ ] Animationen an echten `work_status` koppeln
-- [ ] Klick → Profil/Chat/Aufgaben
-- [ ] Besprechungsräume visuell
-- [ ] Anpassbare Einrichtung (Grundlage)
+- [x] Phaser-3-Szene, Pixel-Art-Büro (prozedurale Assets)
+- [x] Räume laut Spezifikation + neue Räume hinzufügen
+- [x] Mitarbeiter-Sprites, A*-Wegfindung
+- [x] Animationen an echten `work_status`/Tool-Events (WebSocket)
+- [x] Klick → Profil (Aufgaben, Fähigkeiten, Chat, Erinnerungen)
+- [x] Kontextmenüs, Statussymbole, Fortschrittsbalken
+- [x] Besprechungssystem inkl. sichtbarer Teilnehmer im Raum
+- [x] Tests (Wegfindung, Status-Mapping, Meetings) + Preview-Screenshot
 
 ---
 

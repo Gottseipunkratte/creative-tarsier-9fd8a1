@@ -12,6 +12,7 @@ from app.db.session import SessionLocal
 from app.models.entities import AgentJob, AiProvider, CostRecord, Employee, SystemSetting, Task
 from app.models.enums import ActorType, JobStatus, TaskStatus, WorkStatus
 from app.agents.tool_loop import run_agent_with_tools
+from app.office.presence import sync_presence
 from app.providers.base import ChatMessage, ProviderError
 from app.providers.factory import build_provider
 from app.sandbox.executor import workspace_root
@@ -234,6 +235,7 @@ class AgentRuntime:
             job.started_at = datetime.now(timezone.utc)
             employee.work_status = WorkStatus.WORKING
             task.status = TaskStatus.IN_BEARBEITUNG
+            sync_presence(db, employee.id, employee.work_status)
             db.commit()
             hub.broadcast_sync(
                 {
@@ -308,6 +310,9 @@ class AgentRuntime:
             job.finished_at = datetime.now(timezone.utc)
             job.last_error = None
             task.result_summary = result.content
+            last_tool = None
+            if tool_trace:
+                last_tool = str(tool_trace[-1].get("tool") or "")
             if awaiting_approval:
                 job.status = JobStatus.COMPLETED
                 task.status = TaskStatus.WARTET_AUF_RUECKMELDUNG
@@ -316,6 +321,7 @@ class AgentRuntime:
                 job.status = JobStatus.COMPLETED
                 task.status = TaskStatus.WARTET_AUF_FREIGABE
                 employee.work_status = WorkStatus.IDLE
+            sync_presence(db, employee.id, employee.work_status, last_tool=last_tool)
             memory = list(employee.memory or [])
             memory.append(
                 {

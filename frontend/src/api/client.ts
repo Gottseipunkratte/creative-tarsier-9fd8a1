@@ -165,6 +165,88 @@ export const api = {
       request<{ id: number; name: string }>('/mcp', { method: 'POST', body: JSON.stringify(body) }),
     remove: (id: number) => request<void>(`/mcp/${id}`, { method: 'DELETE' }),
   },
+  office: {
+    layout: () => request<Record<string, unknown>>('/office/layout'),
+    createRoom: (body: Record<string, unknown>) =>
+      request<Record<string, unknown>>('/office/rooms', {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
+    addFurniture: (body: Record<string, unknown>) =>
+      request<Record<string, unknown>>('/office/furniture', {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
+    path: (body: Record<string, number>) =>
+      request<{ path: { x: number; y: number }[]; found: boolean }>('/office/path', {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
+    statusMap: () =>
+      request<{ status_to_activity: Record<string, string>; tool_hints: Record<string, string> }>(
+        '/office/status-map',
+      ),
+  },
+  meetings: {
+    list: () =>
+      request<{ id: number; title: string; topic: string; room_id?: number | null; status: string }[]>(
+        '/meetings',
+      ),
+    get: (id: number) => request<Record<string, unknown>>(`/meetings/${id}`) as Promise<{
+      id: number
+      title: string
+      topic: string
+      status: string
+      protocol: string
+      decisions: string[]
+      participants: { key: string; employee_id?: number | null }[]
+      messages: { id: number; speaker_key: string; body: string }[]
+      votes: {
+        id: number
+        question: string
+        options: string[]
+        ballots: Record<string, string>
+        is_open: boolean
+      }[]
+    }>,
+    create: (body: Record<string, unknown>) =>
+      request<{ id: number; title: string; status: string; room_id?: number | null }>('/meetings', {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
+    start: (id: number) =>
+      request<{ id: number; status: string }>(`/meetings/${id}/start`, { method: 'POST' }),
+    discuss: (id: number) =>
+      request<{ messages: { id: number; speaker_key: string; body: string }[] }>(
+        `/meetings/${id}/discuss`,
+        { method: 'POST' },
+      ),
+    postMessage: (id: number, body: string) =>
+      request<{ id: number }>(`/meetings/${id}/messages`, {
+        method: 'POST',
+        body: JSON.stringify({ body }),
+      }),
+    createVote: (id: number, body: { question: string; options: string[] }) =>
+      request<{ id: number }>(`/meetings/${id}/votes`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
+    ballot: (voteId: number, participant_key: string, option: string) =>
+      request<Record<string, unknown>>(`/meetings/votes/${voteId}/ballot`, {
+        method: 'POST',
+        body: JSON.stringify({ participant_key, option }),
+      }),
+    decide: (id: number, decisions: string[]) =>
+      request<Record<string, unknown>>(`/meetings/${id}/decide`, {
+        method: 'POST',
+        body: JSON.stringify({ decisions }),
+      }),
+    finish: (id: number, createTasks = true) =>
+      request<{ meeting_id: number; task_ids: number[]; protocol: string }>(
+        `/meetings/${id}/finish?create_tasks=${createTasks}`,
+        { method: 'POST' },
+      ),
+  },
 }
 
 export function formatApiError(error: unknown): string {
