@@ -17,7 +17,7 @@
 | Handoff / Rückfragen / QM + Loop-Schutz | erledigt |
 | Messenger-Grundgerüst | erledigt |
 | Tests | erledigt |
-| Phase-2-PR (gestapelt auf PR 1) | in Arbeit |
+| Phase-2-PR (gestapelt auf PR 1) | eröffnet (#2) |
 
 ## Testergebnisse
 
