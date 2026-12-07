@@ -14,7 +14,7 @@
 | Frontend (DE, Hell/Dunkel) | erledigt |
 | Provider + Queue + Limits | erledigt |
 | Tests (pytest / vitest / typecheck / build) | erledigt |
-| PR | in Arbeit |
+| PR | eröffnet |
 
 ## Testergebnisse
 
