@@ -219,6 +219,61 @@ export function EmployeesPage({ refreshKey }: { refreshKey: number }) {
           </div>
           <p className="muted">{selected.personality || 'Keine Persönlichkeit hinterlegt.'}</p>
           <p>{selected.system_prompt || 'Kein Systemprompt.'}</p>
+          <div className="row">
+            {selected.avatar_url && (
+              <img
+                src={selected.avatar_url}
+                alt="Profilbild"
+                width={64}
+                height={64}
+                style={{ borderRadius: 8, objectFit: 'cover' }}
+              />
+            )}
+            <label className="btn">
+              Profilbild hochladen
+              <input
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={async (e) => {
+                  const file = e.target.files?.[0]
+                  if (!file) return
+                  const updated = await api.employees.uploadAvatar(selected.id, file)
+                  setSelected(updated)
+                  await load()
+                }}
+              />
+            </label>
+          </div>
+          <div className="stack">
+            <strong>Aussehen / Custom-Sprite</strong>
+            <div className="form-grid">
+              {(['body_color', 'hair_color', 'outfit_color', 'accent'] as const).map((key) => (
+                <label key={key}>
+                  {key}
+                  <input
+                    type="color"
+                    value={(selected.sprite_config?.[key] as string) || '#4a90d9'}
+                    onChange={async (e) => {
+                      const sprite = {
+                        body_color: '#4a90d9',
+                        hair_color: '#2c1810',
+                        outfit_color: '#2d6a4f',
+                        accent: '#f4a261',
+                        style: 'office',
+                        appearance_notes: selected.appearance || '',
+                        ...(selected.sprite_config || {}),
+                        [key]: e.target.value,
+                      }
+                      const updated = await api.employees.updateSprite(selected.id, sprite)
+                      setSelected(updated)
+                      await load()
+                    }}
+                  />
+                </label>
+              ))}
+            </div>
+          </div>
           <div>
             <strong>Rechte</strong>
             <div className="row" style={{ marginTop: '0.5rem' }}>

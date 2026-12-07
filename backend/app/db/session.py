@@ -11,14 +11,15 @@ class Base(DeclarativeBase):
 
 
 settings = get_settings()
-engine = create_engine(
-    settings.resolved_database_url(),
-    connect_args={"check_same_thread": False},
-)
+_db_url = settings.resolved_database_url()
+_connect_args = {"check_same_thread": False} if _db_url.startswith("sqlite") else {}
+engine = create_engine(_db_url, connect_args=_connect_args, pool_pre_ping=not _db_url.startswith("sqlite"))
 
 
 @event.listens_for(engine, "connect")
 def _set_sqlite_pragma(dbapi_connection, _connection_record) -> None:  # noqa: ANN001
+    if not _db_url.startswith("sqlite"):
+        return
     cursor = dbapi_connection.cursor()
     cursor.execute("PRAGMA foreign_keys=ON")
     cursor.close()
@@ -58,3 +59,12 @@ def init_db() -> None:
     settings.data_dir.mkdir(parents=True, exist_ok=True)
     (settings.data_dir / "workspaces").mkdir(parents=True, exist_ok=True)
     Base.metadata.create_all(bind=engine)
+
+
+def database_backend() -> str:
+    url = get_settings().resolved_database_url()
+    if url.startswith("postgresql"):
+        return "postgresql"
+    if url.startswith("sqlite"):
+        return "sqlite"
+    return url.split(":", 1)[0]

@@ -47,6 +47,15 @@ export const api = {
     update: (id: number, body: Record<string, unknown>) =>
       request<Employee>(`/employees/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
     remove: (id: number) => request<void>(`/employees/${id}`, { method: 'DELETE' }),
+    uploadAvatar: async (id: number, file: File) => {
+      const form = new FormData()
+      form.append('file', file)
+      const response = await fetch(`${API}/employees/${id}/avatar`, { method: 'POST', body: form })
+      if (!response.ok) throw Object.assign(new Error('API-Fehler'), { status: response.status })
+      return response.json() as Promise<Employee>
+    },
+    updateSprite: (id: number, body: Record<string, string>) =>
+      request<Employee>(`/employees/${id}/sprite`, { method: 'PUT', body: JSON.stringify(body) }),
   },
   tasks: {
     list: () => request<Task[]>('/tasks'),
@@ -370,6 +379,64 @@ export const api = {
       request<{ restored: string; note?: string }>('/backup/restore', {
         method: 'POST',
         body: JSON.stringify({ filename }),
+      }),
+  },
+  projects: {
+    list: () =>
+      request<
+        {
+          id: number
+          name: string
+          description: string
+          status: string
+          progress_percent: number
+          deadline?: string | null
+        }[]
+      >('/projects'),
+    create: (body: Record<string, unknown>) =>
+      request<{ id: number; name: string }>('/projects', {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
+    get: (id: number) => request<Record<string, unknown>>(`/projects/${id}`) as Promise<{
+      id: number
+      name: string
+      description: string
+      status: string
+      progress_percent: number
+      deadline?: string | null
+      tasks: {
+        id: number
+        title: string
+        status: string
+        parent_task_id?: number | null
+        deadline?: string | null
+        progress_percent: number
+      }[]
+      milestones: { id: number; title: string; is_done: boolean; due_at?: string | null }[]
+      dependencies_blocking: { task_id: number; blocked_by: number; blocker_title: string }[]
+      changes: { id: number; change_type: string; summary: string; created_at?: string }[]
+      issues: { id: number; title: string; severity: string; status: string }[]
+      files: { path: string; size: number }[]
+    }>,
+    addMilestone: (id: number, body: Record<string, unknown>) =>
+      request<Record<string, unknown>>(`/projects/${id}/milestones`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
+    addDependency: (body: { task_id: number; depends_on_task_id: number }) =>
+      request<Record<string, unknown>>('/projects/dependencies', {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
+    addIssue: (id: number, body: Record<string, unknown>) =>
+      request<Record<string, unknown>>(`/projects/${id}/issues`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
+    statusReport: (id: number) =>
+      request<{ summary: string; progress_percent: number }>(`/projects/${id}/status-report`, {
+        method: 'POST',
       }),
   },
 }

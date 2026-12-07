@@ -33,6 +33,9 @@ def seed_defaults(db: Session) -> None:
         "economy_company_level": 1,
         "economy_satisfaction": 0.75,
         "auto_backup_enabled": True,
+        "backup_retention_count": 14,
+        "backup_target_dir": "",
+        "outbound_webhook_mode": "target",
     }
     for key, value in defaults.items():
         if db.get(SystemSetting, key) is None:

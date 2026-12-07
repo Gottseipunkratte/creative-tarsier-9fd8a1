@@ -44,4 +44,5 @@ DANGEROUS_TOOLS = {
     "messenger.external",
     "billing.spend",
     "files.write_outside",
+    "image.generate",
 }

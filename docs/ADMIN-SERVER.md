@@ -28,4 +28,25 @@ Header: `Authorization: Bearer <token>` oder `X-Firma-Token`.
 
 ## Datenverzeichnisse
 
-Unter `backend/data/`: `firma.db`, `workspaces/`, `projects/`, `voice/`, `backups/`.
+Unter `backend/data/`: `firma.db`, `workspaces/`, `projects/`, `voice/`, `avatars/`, `backups/`.
+
+## PostgreSQL (optional)
+
+```bash
+export DATABASE_URL=postgresql+psycopg://user:pass@localhost:5432/firma
+# pip install 'psycopg[binary]'  (bereits in requirements.txt)
+```
+
+SQLite bleibt Standard. Datei-Backup (`scripts/backup_cli.py`) gilt für SQLite; bei PostgreSQL `pg_dump` verwenden.
+
+## Backup-Retention / Zielverzeichnis
+
+Settings: `backup_retention_count` (Standard 14), `backup_target_dir` (leer = `data/backups`).
+
+## Outbound nach Freigabe
+
+- `outbound_webhook_url` / `outbound_webhook_mode` für `web.publish`
+- `outbound_smtp_*` oder `outbound_message_webhook_url` für `messenger.external`
+- `billing.spend` schreibt ins lokale Kosten-Ledger (kein Payment-Provider)
+
+Mehrbenutzer: siehe `docs/MEHRBENUTZER.md` (entfällt).

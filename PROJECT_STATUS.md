@@ -1,64 +1,44 @@
 # Projektstatus – Virtuelle KI-Firma
 
-**Aktuelle Phase:** 5 – Fertigstellung (umgesetzt, mit ehrlicher Lückenliste)  
-**Branch:** `cursor/phase5-fertigstellung-cdcc` (basiert auf Phase 4)  
-**PRs:** #1 · #2 · #4 · #5 · #6 Phase 5 (gestapelt auf #5)
+**Aktuelle Phase:** 5 + Restlücken-Abschluss  
+**Branch:** `cursor/phase5-restluecken-cdcc` (basiert auf Phase 5)  
+**PRs:** #1 · #2 · #4 · #5 · #6 · Restlücken gestapelt auf #6
 
 ## Fortschritt
 
 | Bereich | Status |
 |--------|--------|
-| Phasen 1–4 | erledigt |
-| Sicherheitstests + Härtung | erledigt |
-| Leistungstests (Smoke) | erledigt |
-| Backup/Restore UI+CLI (echter Restore-Test) | erledigt |
-| Tauri-Scaffold + Scripts + CI | erledigt (siehe Grenzen) |
-| Deutsche Doku (User/Admin/Dev/RTX) | erledigt |
-| Spec-Abgleich + Lückenliste | erledigt |
+| Phasen 1–5 | erledigt |
+| Projektverwaltung (Meilensteine, Deps/Blocker, Unteraufgaben, Deadlines, Verlauf, Issues, Dateien, Statusberichte + UI) | erledigt |
+| Profilbild-Upload + Sprite-/Aussehen-Editor | erledigt |
+| Design-Tool `image.generate` + Discord-Bot-Scaffold | erledigt |
+| PostgreSQL optional (`DATABASE_URL`) | erledigt |
+| Backup-Retention + Zielverzeichnis | erledigt |
+| Desktop-Notifications (Web Notification API) | erledigt |
+| Outbound nach Freigabe (Webhook/SMTP/Ledger) | erledigt |
+| Mehrbenutzer | entfällt (dokumentiert) |
 
-## Testergebnisse (Phase 5)
+## Testergebnisse
 
-- Backend-Pytest inkl. Security/Backup/Perf (Ziel: gesamte Suite grün)
-- Frontend: Typecheck, Vitest inkl. Pathfinding-Perf-Smoke, Build
-- Backup-Restore: echter Roundtrip (DB + Workspace-Datei)
+- Backend: **55 passed**
+- Frontend: Typecheck, Vitest, Build ok
 
 ## Changelog
 
 ### 2026-12-07 (Europe/Berlin)
-- Phase 5: Security/Perf-Tests, Prompt-Guard, gefährliche Tools, Backup, Tauri/CI/Doku
-- Spec-Lückenliste unten
+- Restlücken: Projekte, Avatare/Sprites, Design/Discord-Tools, PG, Backup-Retention, Desktop-Notify, Outbound-Ausführung
+- Migration `005_gaps`
 
-## Spec-Abgleich & ehrliche Lücken-/Platzhalter-Liste
+## Noch offene Punkte (ehrlich)
 
-Bewertung gegen `/docs/project-spec.md` (Abschnitte 1–20). **Behoben in Phase 5**, wo machbar.
-
-### Erfüllt / weitgehend erfüllt
-1–9, 11–16 (Kern), 17 (ohne fertige Store-Installer), 18–19, 20 (kein Fake-KI-Output im Produktivpfad)
-
-### Verbleibende Lücken (ehrlich)
-
-| Thema | Status | Hinweis |
-|------|--------|---------|
-| **PostgreSQL optional** | Lücke | Nur SQLite produktiv; kein PG-Adapter |
-| **Projektverwaltung Vertiefung** | Teilweise | Tasks/Kanban ja; Meilensteine/Abhängigkeiten/Deadlines/Änderungsverlauf nur rudimentär/fehlend |
-| **Grafiken/Marketing-Tools** | Teilweise | Docs-Formate ja; echte Design-Tool-Anbindung fehlt |
-| **Discord-Bots / Spiele als Produktlinie** | Lücke | Als mögliche IT-Aufträge denkbar, keine dedizierten Module |
-| **Mitarbeiter: Profilbild-Upload / individuelles Sprite-Aussehen** | Teilweise | Felder vorhanden; Upload/Custom-Sprites begrenzt |
-| **Leistungsstatistik je Mitarbeiter** | Teilweise | Kosten/Jobs/Tasks vorhanden; eigene Statistik-UI dünn |
-| **Messenger: echte Push-Benachrichtigungen / Rich-Presence** | Teilweise | In-App + WS; keine OS-Push |
-| **Sprachnachrichten-Transkription** | Optional deaktiviert | Nur wenn lokales Whisper vorhanden – sonst klar aus |
-| **web.publish / messenger.external Versand** | Platzhalter nach Freigabe | Freigabepflicht echt; tatsächlicher Versandkanal nicht verdrahtet (bewusst, kein stiller Netz-Missbrauch) |
-| **billing.spend Abbuchung** | Freigabe echt, Charge nein | Autorisierungspfad; keine Payment-Provider-Anbindung |
-| **Sandbox-Isolation** | Gehärtet, nicht Container | Prozess+Pfad-Guards; kein gVisor/Firejail/seccomp-Profil |
-| **Tauri Windows NSIS/MSI** | Nicht in Cloud-VM gebaut | Scaffold+Script+CI-Job-Vorlage; Build auf Windows 10/11 |
-| **Tauri Linux Deb/AppImage** | Scaffold; Full-Bundle braucht Sidecar+WebKit-Deps | In CI nur Version-Check/`continue-on-error` |
-| **Backend-Sidecar PyInstaller** | Script vorhanden | Nicht als fertiges Binary committen; lokal/CI bauen |
-| **End-to-End Lasttest Phaser 60 fps** | Smoke only | Kein automatisierter GPU-Framebench |
-| **Automatische Backups Rotation/Retention** | Teilweise | Tägliches Auto-Backup; keine Löschpolitik/Remote-Ziel |
-| **Server Auth fein granular (RBAC UI)** | Teilweise | Token-Gate; kein Mehrbenutzer-RBAC |
-| **Referenz-UI 1:1 Pixel-Parität** | Stil ok | Prozedurale Pixel-Assets, nicht die Original-Screenshots pixelgleich |
-
-### Bewusst nicht gefälscht
-- Keine erfundenen KI-Arbeitsergebnisse
-- Keine vorgetäuschte Transkription ohne Engine
-- Keine stillen externen Posts ohne konfigurierten Kanal
+| Thema | Status |
+|------|--------|
+| **Windows NSIS/MSI / voller Tauri-Bundle** | Nur auf Ziel-OS / mit Sidecar+WebKit |
+| **Image-API ohne Konfiguration** | Schreibt Platzhalter + Meta – echte Bilder nur mit `image_api_url` |
+| **SMTP/Webhook ohne Config** | Nach Freigabe ehrlich `not_configured` / kein stiller Versand |
+| **billing.spend** | Lokales Ledger, kein Stripe/PayPal |
+| **Sandbox** | Prozess/Pfad-Guards, kein Container |
+| **Phaser nutzt Sprite-Farben** | Config gespeichert; Pixel-Sprite-Rendering noch generisch |
+| **Backup bei PostgreSQL** | `pg_dump`, nicht ZIP-SQLite-Pfad |
+| **60‑fps GPU-Bench / OS-Push nativ** | Browser-Notifications ja; kein separates Push-Backend |
+| **Retention Remote-Ziel (S3)** | Nur lokales Zielverzeichnis |

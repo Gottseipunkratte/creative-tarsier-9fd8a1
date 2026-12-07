@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     ]
     auth_token: str = ""
     server_mode: bool = False
+    # Optional PostgreSQL: DATABASE_URL=postgresql+psycopg://user:pass@host/db
+    backup_retention_count: int = 14
+    backup_target_dir: str = ""
 
     def resolved_database_url(self) -> str:
         if self.database_url:

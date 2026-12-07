@@ -11,7 +11,7 @@ from app.models.phase2 import ApprovalRequest, ToolInvocation
 from app.security.permissions import has_permission
 from app.services.logging import log_action
 from app.sandbox.executor import is_outside_employee_workspace
-from app.tools import collab_tools, docs_tools, files_tools, git_tools, mcp_tools, web_tools
+from app.tools import collab_tools, design_tools, docs_tools, files_tools, git_tools, mcp_tools, web_tools
 from app.tools.base import DANGEROUS_TOOLS, ToolContext, ToolResult, ToolSpec
 from app.websocket.hub import hub
 
@@ -74,6 +74,19 @@ def _specs() -> list[ToolSpec]:
             "files.write",
             dangerous=True,
             handler=web_tools.billing_spend,
+        ),
+        ToolSpec(
+            "image.generate",
+            "Bild über Image-API erzeugen (Freigabe nötig)",
+            "files.write",
+            dangerous=True,
+            handler=design_tools.image_generate,
+        ),
+        ToolSpec(
+            "discord.scaffold",
+            "Discord-Bot-Projektvorlage im Arbeitsbereich anlegen",
+            "files.write",
+            handler=design_tools.discord_bot_scaffold,
         ),
         ToolSpec("mcp.list", "Listet MCP-Server", "web.search", handler=mcp_tools.mcp_list_servers),
         ToolSpec("mcp.call", "Ruft MCP-Tool auf", "web.search", handler=mcp_tools.mcp_call),
